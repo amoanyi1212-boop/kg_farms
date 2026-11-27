@@ -93,3 +93,10 @@ def monthly_report():
         profit=total_revenue - total_expenses,
         sales_by_type=sales_by_type, expenses_by_cat=expenses_by_cat,
         total_deaths=sum(d.quantity_dead for d in deaths))
+
+
+@reports_bp.route('/logbook')
+@login_required
+def logbook():
+    """Daily Site Manager's Logbook – printable monthly template"""
+    return render_template('reports/logbook.html')

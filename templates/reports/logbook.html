@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Daily Logbook – K&G Farms{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="mb-1"><i class="bi bi-journal-text text-success"></i> Daily Site Manager's Logbook</h2>
+            <p class="text-muted mb-0">Printable monthly record book for farm managers</p>
+        </div>
+        <a href="{{ url_for('reports.summary') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Reports
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Download Card -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                            <i class="bi bi-file-earmark-text text-success fs-3"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Monthly Logbook Template</h5>
+                            <small class="text-muted">33 pages • One day per page</small>
+                        </div>
+                    </div>
+
+                    <p class="text-muted small">
+                        Professional printable logbook covering birds & eggs, feed & water,
+                        health checks, sales & expenses, staff attendance and daily handover.
+                    </p>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="{{ url_for('static', filename='downloads/KG_Farms_Monthly_Logbook.pdf') }}"
+                           class="btn btn-success btn-lg" download>
+                            <i class="bi bi-file-earmark-pdf"></i> Download PDF
+                        </a>
+                        <a href="{{ url_for('static', filename='downloads/KG_Farms_Monthly_Logbook.docx') }}"
+                           class="btn btn-outline-success" download>
+                            <i class="bi bi-file-earmark-word"></i> Download Word (Editable)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How to use -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h5 class="mb-0"><i class="bi bi-info-circle text-primary"></i> How to use this logbook</h5>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    <ol class="mb-0">
+                        <li class="mb-2">Download the <strong>PDF</strong> for printing or the <strong>Word</strong> version if you want to type.</li>
+                        <li class="mb-2">Print one copy at the beginning of each month (or print only the days you need).</li>
+                        <li class="mb-2">The site manager fills one full page every day before closing the farm.</li>
+                        <li class="mb-2">Record eggs, feed, deaths, sick birds, sales, expenses and any problems.</li>
+                        <li class="mb-2">Sign and write the time at the bottom of each daily page.</li>
+                        <li class="mb-0">At month-end complete the summary page and hand it to the farm owner.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick links to related digital records -->
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-header bg-white border-0 pt-3 px-4">
+            <h6 class="mb-0 text-muted">Related digital records (already in the system)</h6>
+        </div>
+        <div class="card-body px-4 pb-3">
+            <div class="row g-2">
+                <div class="col-md-3 col-6">
+                    <a href="{{ url_for('eggs.daily_collection') }}" class="btn btn-outline-secondary w-100 btn-sm">
+                        <i class="bi bi-basket"></i> Egg Collection
+                    </a>
+                </div>
+                <div class="col-md-3 col-6">
+                    <a href="{{ url_for('feed.feed_log') }}" class="btn btn-outline-secondary w-100 btn-sm">
+                        <i class="bi bi-journal-text"></i> Feed Log
+                    </a>
+                </div>
+                <div class="col-md-3 col-6">
+                    <a href="{{ url_for('inventory.mortality') }}" class="btn btn-outline-secondary w-100 btn-sm">
+                        <i class="bi bi-x-octagon"></i> Mortality
+                    </a>
+                </div>
+                <div class="col-md-3 col-6">
+                    <a href="{{ url_for('reports.daily_report') }}" class="btn btn-outline-secondary w-100 btn-sm">
+                        <i class="bi bi-calendar-day"></i> Daily Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
