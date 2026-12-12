@@ -2,38 +2,81 @@
 {% block title %}Poultry – K&G Farms{% endblock %}
 {% block page_title %}Poultry Inventory{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Poultry</h2>
-    <a href="{{ url_for('inventory.add_poultry') }}" class="btn btn-kg btn-sm"><i class="bi bi-plus-lg"></i> Add Batch</a>
-</div>
-<div class="card-modern">
-    <div class="table-responsive">
-        <table class="table table-modern mb-0">
-            <thead>
-                <tr>
-                    <th>Batch</th>
-                    <th>Type / Breed</th>
-                    <th>Qty</th>
-                    <th>Age (wks)</th>
-                    <th>Housing</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for p in items %}
-                <tr>
-                    <td class="fw-semibold">{{ p.batch_name }}</td>
-                    <td>{{ p.bird_type }}{% if p.breed %} · {{ p.breed }}{% endif %}</td>
-                    <td>{{ p.quantity }}</td>
-                    <td>{{ p.age_weeks or '—' }}</td>
-                    <td>{{ p.housing or '—' }}</td>
-                    <td><span class="badge-soft badge-soft-success">{{ p.status }}</span></td>
-                </tr>
-            {% else %}
-                <tr><td colspan="6" class="text-center text-muted py-5">No poultry batches yet. <a href="{{ url_for('inventory.add_poultry') }}">Add one</a></td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="page-title">Poultry</h2>
+        <p class="page-subtitle mb-0">Batches on the farm · age updates automatically from arrival date</p>
     </div>
+    <a href="{{ url_for('inventory.add_poultry') }}" class="btn btn-kg">
+        <i class="bi bi-plus-lg"></i> Add Batch
+    </a>
 </div>
+
+{% if items %}
+<div class="row g-3">
+{% for p in items %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card-modern h-100 poultry-card">
+            <div class="card-body p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <span class="badge-soft badge-soft-teal">{{ p.bird_type }}</span>
+                        {% if p.status == 'Active' %}
+                        <span class="badge-soft badge-soft-success">{{ p.status }}</span>
+                        {% elif p.status == 'Sold' %}
+                        <span class="badge-soft badge-soft-info">{{ p.status }}</span>
+                        {% else %}
+                        <span class="badge-soft badge-soft-warning">{{ p.status }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-ghost" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li><a class="dropdown-item" href="{{ url_for('inventory.edit_poultry', item_id=p.id) }}"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                            <li>
+                                <form method="post" action="{{ url_for('inventory.delete_poultry', item_id=p.id) }}" onsubmit="return confirm('Delete this batch?');">
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash me-2"></i>Delete</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <h5 class="fw-bold mb-1">{{ p.batch_name }}</h5>
+                <p class="text-muted small mb-3">{% if p.breed %}{{ p.breed }} · {% endif %}{{ p.housing or 'No housing set' }}</p>
+                <div class="row g-2 text-center stats-row">
+                    <div class="col-4">
+                        <div class="mini-stat">
+                            <div class="mini-stat-value">{{ p.quantity }}</div>
+                            <div class="mini-stat-label">Birds</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-stat">
+                            <div class="mini-stat-value text-teal">{{ p.age_display }}</div>
+                            <div class="mini-stat-label">Age</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="mini-stat">
+                            <div class="mini-stat-value">{% if p.date_acquired %}{{ p.date_acquired.strftime('%d %b') }}{% else %}—{% endif %}</div>
+                            <div class="mini-stat-label">Arrived</div>
+                        </div>
+                    </div>
+                </div>
+                {% if p.unit_price %}
+                <div class="mt-3 small text-muted">Unit price: <strong>GH₵ {{ '%.2f'|format(p.unit_price) }}</strong></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🐔</div>
+    <h5>No poultry batches yet</h5>
+    <p class="text-muted">Add your first batch and the system will track age from the arrival date.</p>
+    <a href="{{ url_for('inventory.add_poultry') }}" class="btn btn-kg">Add Batch</a>
+</div>
+{% endif %}
 {% endblock %}

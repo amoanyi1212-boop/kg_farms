@@ -1,26 +1,59 @@
 {% extends "base.html" %}
-{% block title %}Add Livestock – K&G Farms{% endblock %}
+{% block title %}{% if item %}Edit{% else %}Add{% endif %} Livestock – K&G Farms{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-7">
-<div class="card-modern"><div class="card-header">Add Livestock</div><div class="card-body p-4">
-<form method="post">
-<div class="row g-3">
-    <div class="col-md-6"><label class="form-label">Animal type *</label>
-        <select name="animal_type" class="form-select" required>
-            <option>Goat</option><option>Sheep</option><option>Cattle</option><option>Pig</option><option>Rabbit</option>
-        </select></div>
-    <div class="col-md-6"><label class="form-label">Breed</label><input type="text" name="breed" class="form-control"></div>
-    <div class="col-md-6"><label class="form-label">Tag ID</label><input type="text" name="tag_id" class="form-control"></div>
-    <div class="col-md-6"><label class="form-label">Batch name</label><input type="text" name="batch_name" class="form-control"></div>
-    <div class="col-md-4"><label class="form-label">Quantity</label><input type="number" name="quantity" class="form-control" value="1"></div>
-    <div class="col-md-4"><label class="form-label">Gender</label>
-        <select name="gender" class="form-select"><option value="">—</option><option>Male</option><option>Female</option></select></div>
-    <div class="col-md-4"><label class="form-label">Health</label>
-        <select name="health_status" class="form-select"><option>Healthy</option><option>Sick</option><option>Recovering</option></select></div>
-    <div class="col-md-6"><label class="form-label">Housing</label><input type="text" name="housing" class="form-control"></div>
-    <div class="col-md-6"><label class="form-label">Unit price (GH₵)</label><input type="number" step="0.01" name="unit_price" class="form-control"></div>
-    <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
-</div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-kg">Save</button><a href="{{ url_for('inventory.livestock') }}" class="btn btn-light">Cancel</a></div>
-</form></div></div></div></div>
+    <div class="page-header mb-4">
+        <h2 class="page-title">{% if item %}Edit Livestock{% else %}Add Livestock{% endif %}</h2>
+    </div>
+    <div class="card-modern"><div class="card-body p-4">
+    <form method="post">
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Animal type *</label>
+            <select name="animal_type" class="form-select" required>
+                {% for t in ['Goat','Sheep','Cattle','Pig','Rabbit'] %}
+                <option value="{{ t }}" {% if item and item.animal_type == t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select></div>
+        <div class="col-md-6"><label class="form-label">Breed</label>
+            <input type="text" name="breed" class="form-control" value="{{ item.breed if item else '' }}"></div>
+        <div class="col-md-6"><label class="form-label">Tag ID</label>
+            <input type="text" name="tag_id" class="form-control" value="{{ item.tag_id if item else '' }}"></div>
+        <div class="col-md-6"><label class="form-label">Batch name</label>
+            <input type="text" name="batch_name" class="form-control" value="{{ item.batch_name if item else '' }}"></div>
+        <div class="col-md-4"><label class="form-label">Quantity</label>
+            <input type="number" name="quantity" class="form-control" value="{{ item.quantity if item else 1 }}"></div>
+        <div class="col-md-4"><label class="form-label">Gender</label>
+            <select name="gender" class="form-select">
+                <option value="">—</option>
+                <option value="Male" {% if item and item.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if item and item.gender == 'Female' %}selected{% endif %}>Female</option>
+            </select></div>
+        <div class="col-md-4"><label class="form-label">Health</label>
+            <select name="health_status" class="form-select">
+                {% for h in ['Healthy','Sick','Recovering'] %}
+                <option value="{{ h }}" {% if item and item.health_status == h %}selected{% endif %}>{{ h }}</option>
+                {% endfor %}
+            </select></div>
+        <div class="col-md-6"><label class="form-label">Housing</label>
+            <input type="text" name="housing" class="form-control" value="{{ item.housing if item else '' }}"></div>
+        <div class="col-md-6"><label class="form-label">Unit price (GH₵)</label>
+            <input type="number" step="0.01" name="unit_price" class="form-control" value="{{ item.unit_price if item else '' }}"></div>
+        {% if item %}
+        <div class="col-md-6"><label class="form-label">Status</label>
+            <select name="status" class="form-select">
+                {% for s in ['Available','Sold','Deceased'] %}
+                <option value="{{ s }}" {% if item.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+            </select></div>
+        {% endif %}
+        <div class="col-12"><label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="2">{{ item.notes if item else '' }}</textarea></div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-kg">{% if item %}Save Changes{% else %}Save{% endif %}</button>
+        <a href="{{ url_for('inventory.livestock') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+    </form>
+    </div></div>
+</div></div>
 {% endblock %}

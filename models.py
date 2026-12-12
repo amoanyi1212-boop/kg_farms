@@ -42,16 +42,43 @@ class Poultry(db.Model):
     breed = db.Column(db.String(100))
     batch_name = db.Column(db.String(100), nullable=False)
     quantity = db.Column(db.Integer, default=0)
-    age_weeks = db.Column(db.Integer)
+    age_weeks = db.Column(db.Integer)  # kept for legacy; prefer calculated_age_weeks
     avg_weight_kg = db.Column(db.Float)
     unit_price = db.Column(db.Float)
     housing = db.Column(db.String(100))
     status = db.Column(db.String(20), default='Active')
-    date_acquired = db.Column(db.Date, default=date.today)
+    date_acquired = db.Column(db.Date, default=date.today)  # arrival date on farm
     notes = db.Column(db.Text)
     created_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    @property
+    def calculated_age_days(self):
+        if not self.date_acquired:
+            return None
+        return (date.today() - self.date_acquired).days
+
+    @property
+    def calculated_age_weeks(self):
+        days = self.calculated_age_days
+        if days is None:
+            return None
+        return days // 7
+
+    @property
+    def age_display(self):
+        """Human-readable age from arrival date."""
+        days = self.calculated_age_days
+        if days is None:
+            return '—'
+        weeks = days // 7
+        rem = days % 7
+        if weeks == 0:
+            return f'{days} day{"s" if days != 1 else ""}'
+        if rem == 0:
+            return f'{weeks} week{"s" if weeks != 1 else ""}'
+        return f'{weeks}w {rem}d'
 
 
 class Livestock(db.Model):

@@ -6,170 +6,250 @@
     <title>{% block title %}K&G Farms{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         :root {
-            --kg-primary: #0f766e;
-            --kg-primary-dark: #0d5c56;
+            --kg-primary: #0d9488;
+            --kg-primary-dark: #0f766e;
             --kg-primary-light: #14b8a6;
-            --kg-sidebar: #0f172a;
-            --kg-bg: #f1f5f9;
+            --kg-primary-soft: #ccfbf1;
+            --kg-sidebar: #0b1220;
+            --kg-sidebar-2: #0f172a;
+            --kg-bg: #f0f4f8;
             --kg-card: #ffffff;
-            --kg-text: #1e293b;
+            --kg-text: #0f172a;
             --kg-muted: #64748b;
+            --kg-border: #e2e8f0;
             --kg-success: #10b981;
             --kg-warning: #f59e0b;
             --kg-danger: #ef4444;
-            --sidebar-width: 260px;
+            --sidebar-width: 268px;
+            --radius: 16px;
+            --shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+            --shadow-hover: 0 12px 32px rgba(15, 23, 42, 0.1);
         }
-        * { font-family: 'Inter', system-ui, sans-serif; }
-        body { background: var(--kg-bg); color: var(--kg-text); margin: 0; }
+        * { font-family: 'Inter', system-ui, -apple-system, sans-serif; box-sizing: border-box; }
+        body { background: var(--kg-bg); color: var(--kg-text); margin: 0; min-height: 100vh; }
+
+        /* Sidebar */
         .sidebar {
             width: var(--sidebar-width);
-            background: linear-gradient(180deg, #0f172a 0%, #134e4a 100%);
+            background: linear-gradient(175deg, #0b1220 0%, #0f172a 45%, #134e4a 100%);
             min-height: 100vh;
-            position: fixed;
-            top: 0; left: 0;
-            z-index: 1000;
-            transition: transform 0.3s ease;
+            position: fixed; top: 0; left: 0; z-index: 1040;
+            transition: transform 0.28s cubic-bezier(.4,0,.2,1);
             overflow-y: auto;
+            box-shadow: 4px 0 24px rgba(0,0,0,0.15);
         }
         .sidebar .brand {
-            padding: 1.25rem 1.5rem;
-            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 1.4rem 1.35rem 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
         }
         .sidebar .brand h4 {
-            color: #fff; margin: 0; font-weight: 700; font-size: 1.15rem;
+            color: #fff; margin: 0; font-weight: 800; font-size: 1.2rem;
+            letter-spacing: -0.02em;
         }
-        .sidebar .brand small { color: rgba(255,255,255,0.55); font-size: 0.75rem; }
+        .sidebar .brand small { color: rgba(255,255,255,0.5); font-size: 0.72rem; font-weight: 500; }
+        .sidebar .nav { padding: 0.75rem 0 1.5rem; }
         .sidebar .nav-link {
-            color: rgba(255,255,255,0.7);
-            padding: 0.65rem 1.5rem;
-            font-size: 0.9rem;
+            color: rgba(255,255,255,0.65);
+            padding: 0.7rem 1.35rem;
+            font-size: 0.875rem;
             font-weight: 500;
             border-left: 3px solid transparent;
-            transition: all 0.2s;
+            border-radius: 0;
+            margin: 0.1rem 0.6rem;
+            border-radius: 10px;
+            transition: all 0.18s ease;
+            display: flex; align-items: center;
         }
-        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+        .sidebar .nav-link:hover {
             color: #fff;
-            background: rgba(20,184,166,0.15);
-            border-left-color: var(--kg-primary-light);
+            background: rgba(20, 184, 166, 0.12);
         }
-        .sidebar .nav-link i { width: 22px; margin-right: 8px; }
-        .sidebar .nav-section {
-            padding: 1rem 1.5rem 0.35rem;
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: rgba(255,255,255,0.4);
+        .sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(20, 184, 166, 0.2);
+            border-left-color: var(--kg-primary-light);
             font-weight: 600;
         }
-        .main-content {
-            margin-left: var(--sidebar-width);
-            min-height: 100vh;
+        .sidebar .nav-link i { width: 22px; margin-right: 10px; font-size: 1.05rem; opacity: 0.9; }
+        .sidebar .nav-section {
+            padding: 1.1rem 1.5rem 0.4rem;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.35);
+            font-weight: 700;
         }
+
+        /* Main */
+        .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
         .topbar {
-            background: #fff;
-            border-bottom: 1px solid #e2e8f0;
-            padding: 0.85rem 1.75rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--kg-border);
+            padding: 0.9rem 1.75rem;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
         }
-        .content-area { padding: 1.5rem 1.75rem; }
-        .stat-card {
-            background: var(--kg-card);
-            border-radius: 14px;
-            padding: 1.25rem 1.35rem;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-            height: 100%;
-            transition: transform 0.15s, box-shadow 0.15s;
-        }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); }
-        .stat-card .icon-box {
-            width: 44px; height: 44px;
-            border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.2rem;
-        }
-        .stat-card .label { font-size: 0.8rem; color: var(--kg-muted); font-weight: 500; }
-        .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 0.15rem; }
+        .content-area { padding: 1.5rem 1.75rem 2.5rem; }
+
+        /* Page headers */
+        .page-title { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+        .page-subtitle { color: var(--kg-muted); font-size: 0.875rem; margin-top: 0.2rem; }
+
+        /* Cards */
         .card-modern {
             background: var(--kg-card);
-            border-radius: 14px;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            border-radius: var(--radius);
+            border: 1px solid var(--kg-border);
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
+        .card-modern:hover { box-shadow: var(--shadow-hover); }
         .card-modern .card-header {
             background: transparent;
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--kg-border);
             padding: 1rem 1.25rem;
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 0.95rem;
         }
+        .poultry-card:hover { transform: translateY(-3px); }
+
+        /* Stat cards */
+        .stat-card {
+            background: var(--kg-card);
+            border-radius: var(--radius);
+            padding: 1.25rem 1.35rem;
+            border: 1px solid var(--kg-border);
+            box-shadow: var(--shadow);
+            height: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::after {
+            content: '';
+            position: absolute; top: 0; right: 0;
+            width: 80px; height: 80px;
+            background: radial-gradient(circle at top right, rgba(13,148,136,0.08), transparent 70%);
+            pointer-events: none;
+        }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        .stat-card .icon-box {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.25rem;
+        }
+        .stat-card .label { font-size: 0.78rem; color: var(--kg-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+        .stat-card .value { font-size: 1.55rem; font-weight: 800; margin-top: 0.2rem; letter-spacing: -0.02em; }
+
+        /* Mini stats inside cards */
+        .mini-stat { background: #f8fafc; border-radius: 12px; padding: 0.65rem 0.4rem; }
+        .mini-stat-value { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+        .mini-stat-label { font-size: 0.68rem; color: var(--kg-muted); font-weight: 600; text-transform: uppercase; }
+        .text-teal { color: var(--kg-primary-dark) !important; }
+
+        /* Buttons */
         .btn-kg {
-            background: var(--kg-primary);
-            color: #fff;
-            border: none;
-            border-radius: 10px;
-            font-weight: 600;
-            padding: 0.5rem 1.15rem;
+            background: linear-gradient(135deg, var(--kg-primary) 0%, var(--kg-primary-dark) 100%);
+            color: #fff; border: none; border-radius: 12px;
+            font-weight: 600; padding: 0.55rem 1.2rem;
+            box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
+            transition: all 0.2s;
         }
-        .btn-kg:hover { background: var(--kg-primary-dark); color: #fff; }
+        .btn-kg:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(13, 148, 136, 0.4); }
         .btn-kg-outline {
             border: 1.5px solid var(--kg-primary);
-            color: var(--kg-primary);
-            border-radius: 10px;
-            font-weight: 600;
-            background: transparent;
+            color: var(--kg-primary-dark);
+            border-radius: 12px; font-weight: 600; background: transparent;
         }
         .btn-kg-outline:hover { background: var(--kg-primary); color: #fff; }
+        .btn-ghost {
+            background: transparent; border: 1px solid var(--kg-border);
+            border-radius: 10px; color: var(--kg-muted); font-weight: 500;
+        }
+        .btn-ghost:hover { background: #f8fafc; color: var(--kg-text); }
+
+        /* Tables */
         .table-modern { font-size: 0.9rem; }
         .table-modern thead th {
             background: #f8fafc;
-            font-weight: 600;
-            font-size: 0.78rem;
+            font-weight: 700;
+            font-size: 0.72rem;
             text-transform: uppercase;
-            letter-spacing: 0.03em;
+            letter-spacing: 0.04em;
             color: var(--kg-muted);
-            border-bottom: 1px solid #e2e8f0;
+            border-bottom: 1px solid var(--kg-border);
+            padding: 0.85rem 1rem;
         }
+        .table-modern tbody td { padding: 0.85rem 1rem; vertical-align: middle; border-color: #f1f5f9; }
+
+        /* Badges */
         .badge-soft {
-            font-weight: 600;
-            font-size: 0.75rem;
-            padding: 0.35em 0.65em;
-            border-radius: 6px;
+            font-weight: 600; font-size: 0.72rem;
+            padding: 0.35em 0.7em; border-radius: 8px;
+            display: inline-block;
         }
         .badge-soft-success { background: #d1fae5; color: #065f46; }
         .badge-soft-warning { background: #fef3c7; color: #92400e; }
         .badge-soft-danger { background: #fee2e2; color: #991b1b; }
         .badge-soft-info { background: #e0f2fe; color: #075985; }
+        .badge-soft-teal { background: #ccfbf1; color: #0f766e; }
+
+        /* Forms */
         .form-control, .form-select {
-            border-radius: 10px;
-            border-color: #e2e8f0;
-            padding: 0.55rem 0.9rem;
+            border-radius: 12px; border-color: var(--kg-border);
+            padding: 0.6rem 0.95rem; font-size: 0.9rem;
+            transition: border-color 0.15s, box-shadow 0.15s;
         }
         .form-control:focus, .form-select:focus {
             border-color: var(--kg-primary-light);
-            box-shadow: 0 0 0 3px rgba(20,184,166,0.15);
+            box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.15);
         }
-        .alert { border-radius: 10px; border: none; }
+        .form-label { font-weight: 600; font-size: 0.85rem; color: #334155; margin-bottom: 0.35rem; }
+        .form-text { font-size: 0.78rem; color: var(--kg-muted); }
+
+        .info-banner {
+            background: linear-gradient(90deg, #ccfbf1, #e0f2fe);
+            border-radius: 12px; padding: 0.85rem 1.1rem;
+            font-size: 0.875rem; color: #0f766e;
+            border: 1px solid #99f6e4;
+        }
+        .info-banner i { margin-right: 0.4rem; }
+
+        .empty-state {
+            text-align: center; padding: 3.5rem 1.5rem;
+            background: var(--kg-card); border-radius: var(--radius);
+            border: 1px dashed var(--kg-border);
+        }
+        .empty-icon { font-size: 2.8rem; margin-bottom: 0.75rem; }
+
+        .alert { border-radius: 12px; border: none; font-weight: 500; }
+
+        /* Mobile */
         @media (max-width: 991.98px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.show { transform: translateX(0); }
             .main-content { margin-left: 0; }
+            .content-area { padding: 1.15rem; }
         }
         .sidebar-overlay {
-            display: none;
-            position: fixed; inset: 0;
-            background: rgba(0,0,0,0.4);
-            z-index: 999;
+            display: none; position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.5); z-index: 1035;
+            backdrop-filter: blur(2px);
         }
         .sidebar-overlay.show { display: block; }
+
+        /* Smooth page feel */
+        .content-area > * { animation: fadeUp 0.35s ease both; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -181,16 +261,16 @@
         <h4>🐔 K&G Farms</h4>
         <small>Farm Management System</small>
     </div>
-    <nav class="nav flex-column py-2">
+    <nav class="nav flex-column">
         <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
             <i class="bi bi-grid-1x2-fill"></i> Dashboard
         </a>
 
         <div class="nav-section">Farm Operations</div>
-        <a class="nav-link {% if 'inventory.poultry' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('inventory.poultry') }}">
+        <a class="nav-link {% if request.endpoint and 'poultry' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.poultry') }}">
             <i class="bi bi-egg-fried"></i> Poultry
         </a>
-        <a class="nav-link {% if 'inventory.livestock' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('inventory.livestock') }}">
+        <a class="nav-link {% if request.endpoint and 'livestock' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.livestock') }}">
             <i class="bi bi-heart-pulse"></i> Livestock
         </a>
         <a class="nav-link {% if request.endpoint and request.endpoint.startswith('eggs.') %}active{% endif %}" href="{{ url_for('eggs.inventory') }}">
@@ -199,15 +279,15 @@
         <a class="nav-link {% if request.endpoint and request.endpoint.startswith('feed.') %}active{% endif %}" href="{{ url_for('feed.inventory') }}">
             <i class="bi bi-basket2"></i> Feed
         </a>
-        <a class="nav-link {% if 'mortality' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('inventory.mortality') }}">
+        <a class="nav-link {% if request.endpoint and 'mortality' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.mortality') }}">
             <i class="bi bi-clipboard2-pulse"></i> Mortality
         </a>
 
         <div class="nav-section">Finance</div>
-        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('sales.') %}active{% endif %}" href="{{ url_for('sales.history') }}">
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('sales.') and 'expense' not in request.endpoint %}active{% endif %}" href="{{ url_for('sales.history') }}">
             <i class="bi bi-cash-stack"></i> Sales
         </a>
-        <a class="nav-link" href="{{ url_for('sales.expenses') }}">
+        <a class="nav-link {% if request.endpoint and 'expense' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('sales.expenses') }}">
             <i class="bi bi-receipt"></i> Expenses
         </a>
 
@@ -239,15 +319,18 @@
 <div class="main-content">
     <div class="topbar">
         <div class="d-flex align-items-center gap-3">
-            <button class="btn btn-sm btn-light d-lg-none" onclick="toggleSidebar()">
+            <button class="btn btn-sm btn-ghost d-lg-none" onclick="toggleSidebar()" aria-label="Menu">
                 <i class="bi bi-list fs-5"></i>
             </button>
-            <span class="text-muted small d-none d-md-inline">{% block page_title %}Overview{% endblock %}</span>
+            <span class="text-muted small d-none d-md-inline fw-medium">{% block page_title %}Overview{% endblock %}</span>
         </div>
         <div class="d-flex align-items-center gap-3">
-            <span class="small text-muted">{{ current_user.full_name }} · <span class="text-capitalize">{{ current_user.role }}</span></span>
-            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                <i class="bi bi-box-arrow-right"></i> Logout
+            <div class="d-none d-sm-block text-end">
+                <div class="small fw-semibold">{{ current_user.full_name }}</div>
+                <div class="small text-muted text-capitalize" style="font-size:0.72rem;">{{ current_user.role }}</div>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-ghost rounded-pill px-3">
+                <i class="bi bi-box-arrow-right"></i> <span class="d-none d-sm-inline">Logout</span>
             </a>
         </div>
     </div>
@@ -255,7 +338,7 @@
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
         {% for category, message in messages %}
-        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
             {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
