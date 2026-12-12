@@ -2,7 +2,7 @@
 {% block title %}Record Mortality – K&G Farms{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-6">
-<div class="card-modern"><div class="card-header">Record Mortality</div><div class="card-body p-4">
+<div class="card-ui"><div class="card-header">Record Mortality</div><div class="card-body p-4">
 <form method="post">
 <div class="row g-3">
     <div class="col-md-6"><label class="form-label">Category *</label>
@@ -14,6 +14,6 @@
     <div class="col-md-6"><label class="form-label">Cause</label><input type="text" name="cause" class="form-control" placeholder="Disease, predator..."></div>
     <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
 </div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-kg">Save</button><a href="{{ url_for('inventory.mortality') }}" class="btn btn-light">Cancel</a></div>
+<div class="mt-4 d-flex gap-2"><button class="btn btn-primary-ui">Save</button><a href="{{ url_for('inventory.mortality') }}" class="btn btn-light">Cancel</a></div>
 </form></div></div></div></div>
 {% endblock %}

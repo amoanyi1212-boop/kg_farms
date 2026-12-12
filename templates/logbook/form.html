@@ -5,7 +5,7 @@
     <h2 class="fw-bold mb-0" style="font-size:1.3rem;">{% if mode=='edit' %}Edit{% else %}New{% endif %} Daily Log</h2>
     <a href="{{ url_for('logbook.index') }}" class="btn btn-light btn-sm">Back</a>
 </div>
-<form method="post" class="card-modern">
+<form method="post" class="card-ui">
 <div class="card-body p-4">
     <div class="row g-3 mb-3">
         <div class="col-md-4"><label class="form-label">Date</label><input type="date" name="log_date" class="form-control" value="{{ log_date }}" {% if mode=='edit' %}readonly{% endif %} required></div>
@@ -79,7 +79,7 @@
         <div class="col-12"><label class="form-label small">Owner should attend to</label><textarea name="owner_attention" class="form-control form-control-sm" rows="2">{{ entry.owner_attention if entry else '' }}</textarea></div>
         <div class="col-12"><label class="form-label small">Owner comments</label><textarea name="owner_comments" class="form-control form-control-sm" rows="2">{{ entry.owner_comments if entry else '' }}</textarea></div>
     </div>
-    <button type="submit" class="btn btn-kg">Save Daily Log</button>
+    <button type="submit" class="btn btn-primary-ui">Save Daily Log</button>
 </div>
 </form>
 {% endblock %}

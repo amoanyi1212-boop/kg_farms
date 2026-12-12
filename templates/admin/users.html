@@ -3,18 +3,18 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Users</h2>
-    <a href="{{ url_for('admin.add_user') }}" class="btn btn-kg btn-sm"><i class="bi bi-plus-lg"></i> Add User</a>
+    <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary-ui btn-sm"><i class="bi bi-plus-lg"></i> Add User</a>
 </div>
-<div class="card-modern">
-<table class="table table-modern mb-0">
+<div class="card-ui">
+<table class="table table-ui mb-0">
 <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th></tr></thead>
 <tbody>
 {% for u in users %}
 <tr>
     <td class="fw-semibold">{{ u.full_name }}</td>
     <td>{{ u.username }}</td>
-    <td><span class="badge-soft badge-soft-info text-capitalize">{{ u.role }}</span></td>
-    <td>{% if u.is_active %}<span class="badge-soft badge-soft-success">Active</span>{% else %}<span class="badge-soft badge-soft-danger">Inactive</span>{% endif %}</td>
+    <td><span class="pill pill-blue text-capitalize">{{ u.role }}</span></td>
+    <td>{% if u.is_active %}<span class="pill pill-green">Active</span>{% else %}<span class="pill pill-red">Inactive</span>{% endif %}</td>
 </tr>
 {% endfor %}
 </tbody></table></div>

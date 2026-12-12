@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Reports Summary</h2>
-    <a href="{{ url_for('reports.daily') }}" class="btn btn-kg-outline btn-sm">Daily Report</a>
+    <a href="{{ url_for('reports.daily') }}" class="btn btn-primary-ui-outline btn-sm">Daily Report</a>
 </div>
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3"><div class="stat-card"><div class="label">All-time Revenue</div><div class="value" style="font-size:1.2rem;">{{ total_revenue|currency }}</div></div></div>

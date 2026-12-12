@@ -2,8 +2,8 @@
 {% block title %}Shop Orders – K&G Farms{% endblock %}
 {% block content %}
 <h2 class="fw-bold mb-4" style="font-size:1.4rem;">Shop Orders</h2>
-<div class="card-modern">
-<table class="table table-modern mb-0">
+<div class="card-ui">
+<table class="table table-ui mb-0">
 <thead><tr><th>Order #</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
 <tbody>
 {% for o in orders %}
@@ -12,7 +12,7 @@
     <td>{{ o.customer_name }}</td>
     <td>{{ o.customer_phone }}</td>
     <td>{{ o.total_amount|currency2 }}</td>
-    <td><span class="badge-soft badge-soft-info">{{ o.status }}</span></td>
+    <td><span class="pill pill-blue">{{ o.status }}</span></td>
     <td>{{ o.created_at.strftime('%d %b %Y') }}</td>
 </tr>
 {% else %}

@@ -1,28 +1,64 @@
 {% extends "base.html" %}
 {% block title %}Feed Stock – K&G Farms{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Feed Inventory</h2>
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="page-title">Feed Inventory</h2>
+        <p class="page-subtitle mb-0">Stock levels · edit quantity anytime</p>
+    </div>
     <div class="d-flex gap-2">
-        <a href="{{ url_for('feed.add') }}" class="btn btn-kg btn-sm"><i class="bi bi-plus-lg"></i> Add Stock</a>
-        <a href="{{ url_for('feed.log') }}" class="btn btn-kg-outline btn-sm">Log Usage</a>
+        <a href="{{ url_for('feed.add') }}" class="btn btn-primary-ui"><i class="bi bi-plus-lg"></i> Add Stock</a>
+        <a href="{{ url_for('feed.log') }}" class="btn btn-primary-ui-outline">Log Usage</a>
     </div>
 </div>
-<div class="card-modern">
-<table class="table table-modern mb-0">
-<thead><tr><th>Feed</th><th>Category</th><th>In stock</th><th>Unit</th><th>Reorder at</th><th>Alert</th></tr></thead>
+{% if items %}
+<div class="card-ui">
+<table class="table table-ui mb-0 align-middle">
+<thead>
+<tr>
+    <th>Feed</th>
+    <th>Category</th>
+    <th>In stock</th>
+    <th>Unit</th>
+    <th>Reorder at</th>
+    <th>Alert</th>
+    <th></th>
+</tr>
+</thead>
 <tbody>
 {% for f in items %}
 <tr>
     <td class="fw-semibold">{{ f.feed_name }}</td>
     <td>{{ f.feed_category or '—' }}</td>
-    <td>{{ f.quantity_in_stock }}</td>
+    <td class="fw-bold {% if f.quantity_in_stock <= f.reorder_level %}text-warning{% endif %}">
+        {{ f.quantity_in_stock }}
+    </td>
     <td>{{ f.unit }}</td>
     <td>{{ f.reorder_level }}</td>
-    <td>{% if f.quantity_in_stock <= f.reorder_level %}<span class="badge-soft badge-soft-warning">Low</span>{% else %}<span class="badge-soft badge-soft-success">OK</span>{% endif %}</td>
+    <td>
+        {% if f.quantity_in_stock <= f.reorder_level %}
+        <span class="pill pill-amber">Low</span>
+        {% else %}
+        <span class="pill pill-green">OK</span>
+        {% endif %}
+    </td>
+    <td class="text-end text-nowrap">
+        <a href="{{ url_for('feed.edit', item_id=f.id) }}" class="btn btn-sm btn-ghost">Edit</a>
+        <form method="post" action="{{ url_for('feed.delete', item_id=f.id) }}" class="d-inline"
+              onsubmit="return confirm('Remove this feed item?');">
+            <button type="submit" class="btn btn-sm btn-ghost text-danger">Delete</button>
+        </form>
+    </td>
 </tr>
-{% else %}
-<tr><td colspan="6" class="text-center text-muted py-5">No feed stock</td></tr>
 {% endfor %}
-</tbody></table></div>
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty">
+    <div class="empty-icon">🌾</div>
+    <h5>No feed stock yet</h5>
+    <a href="{{ url_for('feed.add') }}" class="btn btn-primary-ui mt-2">Add Feed</a>
+</div>
+{% endif %}
 {% endblock %}

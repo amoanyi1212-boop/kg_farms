@@ -3,10 +3,10 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Egg Collection History</h2>
-    <a href="{{ url_for('eggs.collect') }}" class="btn btn-kg btn-sm"><i class="bi bi-plus-lg"></i> New</a>
+    <a href="{{ url_for('eggs.collect') }}" class="btn btn-primary-ui btn-sm"><i class="bi bi-plus-lg"></i> New</a>
 </div>
-<div class="card-modern">
-<table class="table table-modern mb-0">
+<div class="card-ui">
+<table class="table table-ui mb-0">
 <thead><tr><th>Date</th><th>Good</th><th>Broken</th><th>Soft</th><th>Total</th><th>Batch</th></tr></thead>
 <tbody>
 {% for e in items %}

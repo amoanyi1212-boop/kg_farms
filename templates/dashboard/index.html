@@ -1,252 +1,156 @@
 {% extends "base.html" %}
 {% block title %}Dashboard – K&G Farms{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
-
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
-        <h2 class="mb-0 fw-bold" style="font-size:1.5rem;">Good day, {{ current_user.full_name.split()[0] }} 👋</h2>
-        <p class="text-muted mb-0 small">{{ today.strftime('%A, %d %B %Y') }} · Farm overview</p>
+        <h1 class="page-title">Good day, {{ current_user.full_name.split()[0] }}</h1>
+        <p class="page-sub mb-0">{{ today.strftime('%A, %d %B %Y') }} · farm overview</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ url_for('logbook.new') }}" class="btn btn-kg btn-sm">
-            <i class="bi bi-journal-plus"></i> Daily Log
-        </a>
-        <a href="{{ url_for('eggs.collect') }}" class="btn btn-kg-outline btn-sm">
-            <i class="bi bi-egg"></i> Record Eggs
-        </a>
+        <a href="{{ url_for('logbook.new') }}" class="btn btn-primary-ui"><i class="bi bi-journal-plus"></i> Daily log</a>
+        <a href="{{ url_for('eggs.collect') }}" class="btn btn-soft">Record eggs</a>
     </div>
 </div>
 
-<!-- KPI Cards -->
-<div class="row g-3 mb-4">
+<div class="row g-3 mb-3">
     <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
+        <div class="kpi">
+            <div class="d-flex justify-content-between">
                 <div>
-                    <div class="label">Live Birds</div>
-                    <div class="value">{{ "{:,}".format(total_birds) }}</div>
+                    <div class="kpi-label">Live birds</div>
+                    <div class="kpi-value">{{ "{:,}".format(total_birds) }}</div>
                 </div>
-                <div class="icon-box" style="background:#ccfbf1;color:#0f766e;">
-                    <i class="bi bi-egg-fried"></i>
-                </div>
+                <div class="kpi-icon" style="background:#ccfbf1;color:#0f766e"><i class="bi bi-egg-fried"></i></div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
+        <div class="kpi">
+            <div class="d-flex justify-content-between">
                 <div>
-                    <div class="label">Eggs this month</div>
-                    <div class="value">{{ "{:,}".format(month_eggs) }}</div>
+                    <div class="kpi-label">Eggs this month</div>
+                    <div class="kpi-value">{{ "{:,}".format(month_eggs) }}</div>
                 </div>
-                <div class="icon-box" style="background:#fef3c7;color:#b45309;">
-                    <i class="bi bi-egg"></i>
-                </div>
+                <div class="kpi-icon" style="background:#fef3c7;color:#b45309"><i class="bi bi-egg"></i></div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
+        <div class="kpi">
+            <div class="d-flex justify-content-between">
                 <div>
-                    <div class="label">Revenue (month)</div>
-                    <div class="value" style="font-size:1.25rem;">{{ month_revenue|currency }}</div>
+                    <div class="kpi-label">Revenue (month)</div>
+                    <div class="kpi-value" style="font-size:1.25rem">{{ month_revenue|currency }}</div>
                 </div>
-                <div class="icon-box" style="background:#d1fae5;color:#065f46;">
-                    <i class="bi bi-cash-stack"></i>
-                </div>
+                <div class="kpi-icon" style="background:#dcfce7;color:#166534"><i class="bi bi-cash-stack"></i></div>
             </div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="stat-card">
-            <div class="d-flex justify-content-between align-items-start">
+        <div class="kpi">
+            <div class="d-flex justify-content-between">
                 <div>
-                    <div class="label">Profit (month)</div>
-                    <div class="value" style="font-size:1.25rem;color:{% if month_profit >= 0 %}#059669{% else %}#dc2626{% endif %}">
-                        {{ month_profit|currency }}
-                    </div>
+                    <div class="kpi-label">Profit (month)</div>
+                    <div class="kpi-value" style="font-size:1.25rem;color:{% if month_profit >= 0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div>
                 </div>
-                <div class="icon-box" style="background:#e0e7ff;color:#4338ca;">
-                    <i class="bi bi-graph-up-arrow"></i>
-                </div>
+                <div class="kpi-icon" style="background:#e0e7ff;color:#4338ca"><i class="bi bi-graph-up-arrow"></i></div>
             </div>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="label">Livestock</div>
-            <div class="value" style="font-size:1.3rem;">{{ total_livestock }}</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="label">Deaths (month)</div>
-            <div class="value" style="font-size:1.3rem;color:#dc2626;">{{ month_deaths }}</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="label">Expenses (month)</div>
-            <div class="value" style="font-size:1.15rem;">{{ month_expenses|currency }}</div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="stat-card">
-            <div class="label">Low feed alerts</div>
-            <div class="value" style="font-size:1.3rem;color:{% if low_feed %}#d97706{% else %}#059669{% endif %}">{{ low_feed }}</div>
-        </div>
-    </div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Livestock</div><div class="kpi-value" style="font-size:1.25rem">{{ total_livestock }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Deaths (month)</div><div class="kpi-value" style="font-size:1.25rem;color:#dc2626">{{ month_deaths }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Expenses (month)</div><div class="kpi-value" style="font-size:1.15rem">{{ month_expenses|currency }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Low feed alerts</div><div class="kpi-value" style="font-size:1.25rem;color:{% if low_feed %}#d97706{% else %}#059669{% endif %}">{{ low_feed }}</div></div></div>
 </div>
 
-<!-- Charts -->
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
-        <div class="card-modern">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-egg text-warning me-1"></i> Egg Collection (7 days)</span>
-            </div>
-            <div class="card-body p-3">
-                <canvas id="eggChart" height="180"></canvas>
-            </div>
+        <div class="card-ui h-100">
+            <div class="card-hd">Egg collection · 7 days</div>
+            <div class="card-bd"><canvas id="eggChart" height="170"></canvas></div>
         </div>
     </div>
     <div class="col-lg-6">
-        <div class="card-modern">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <span><i class="bi bi-currency-exchange text-success me-1"></i> Sales (7 days)</span>
-            </div>
-            <div class="card-body p-3">
-                <canvas id="salesChart" height="180"></canvas>
-            </div>
+        <div class="card-ui h-100">
+            <div class="card-hd">Sales · 7 days</div>
+            <div class="card-bd"><canvas id="salesChart" height="170"></canvas></div>
         </div>
     </div>
 </div>
 
-<!-- Recent activity -->
 <div class="row g-3">
     <div class="col-lg-6">
-        <div class="card-modern">
-            <div class="card-header d-flex justify-content-between">
-                <span>Recent Daily Logs</span>
-                <a href="{{ url_for('logbook.index') }}" class="small text-decoration-none" style="color:var(--kg-primary)">View all</a>
+        <div class="card-ui">
+            <div class="card-hd">
+                <span>Recent logs</span>
+                <a href="{{ url_for('logbook.index') }}" class="btn-link-ui">View all</a>
             </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-modern mb-0">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Eggs</th>
-                                <th>Deaths</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        {% for e in recent_logs %}
-                            <tr>
-                                <td>{{ e.log_date.strftime('%d %b') }}</td>
-                                <td>{{ e.total_eggs or 0 }}</td>
-                                <td>{{ e.bird_deaths or 0 }}</td>
-                                <td><a href="{{ url_for('logbook.view', entry_id=e.id) }}" class="btn btn-sm btn-light">View</a></td>
-                            </tr>
-                        {% else %}
-                            <tr><td colspan="4" class="text-center text-muted py-4">No logs yet</td></tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+            <div class="table-responsive">
+                <table class="table table-ui mb-0">
+                    <thead><tr><th>Date</th><th>Eggs</th><th>Deaths</th><th></th></tr></thead>
+                    <tbody>
+                    {% for e in recent_logs %}
+                    <tr>
+                        <td>{{ e.log_date.strftime('%d %b') }}</td>
+                        <td>{{ e.total_eggs or 0 }}</td>
+                        <td>{{ e.bird_deaths or 0 }}</td>
+                        <td><a class="btn-link-ui" href="{{ url_for('logbook.view', entry_id=e.id) }}">Open</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No logs yet</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
     <div class="col-lg-6">
-        <div class="card-modern">
-            <div class="card-header d-flex justify-content-between">
-                <span>Recent Sales</span>
-                <a href="{{ url_for('sales.history') }}" class="small text-decoration-none" style="color:var(--kg-primary)">View all</a>
+        <div class="card-ui">
+            <div class="card-hd">
+                <span>Recent sales</span>
+                <a href="{{ url_for('sales.history') }}" class="btn-link-ui">View all</a>
             </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-modern mb-0">
-                        <thead>
-                            <tr>
-                                <th>Date</th>
-                                <th>Item</th>
-                                <th>Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        {% for s in recent_sales %}
-                            <tr>
-                                <td>{{ s.sale_date.strftime('%d %b') }}</td>
-                                <td>{{ s.item_description[:30] }}</td>
-                                <td class="fw-semibold">{{ s.final_amount|currency2 }}</td>
-                            </tr>
-                        {% else %}
-                            <tr><td colspan="3" class="text-center text-muted py-4">No sales yet</td></tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+            <div class="table-responsive">
+                <table class="table table-ui mb-0">
+                    <thead><tr><th>Date</th><th>Item</th><th>Amount</th></tr></thead>
+                    <tbody>
+                    {% for s in recent_sales %}
+                    <tr>
+                        <td>{{ s.sale_date.strftime('%d %b') }}</td>
+                        <td>{{ s.item_description[:28] }}</td>
+                        <td class="fw-semibold">{{ s.final_amount|currency2 }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-center text-muted py-4">No sales yet</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
 {% endblock %}
-
 {% block extra_js %}
 <script>
-const eggCtx = document.getElementById('eggChart');
-new Chart(eggCtx, {
-    type: 'bar',
-    data: {
-        labels: {{ egg_labels|tojson }},
-        datasets: [{
-            label: 'Good eggs',
-            data: {{ egg_data|tojson }},
-            backgroundColor: 'rgba(15, 118, 110, 0.75)',
-            borderRadius: 8,
-            borderSkipped: false
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
-        }
-    }
+new Chart(document.getElementById('eggChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ egg_labels|tojson }},
+    datasets: [{ data: {{ egg_data|tojson }}, backgroundColor: 'rgba(15,118,110,.8)', borderRadius: 8, borderSkipped: false }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
 });
-
-const salesCtx = document.getElementById('salesChart');
-new Chart(salesCtx, {
-    type: 'line',
-    data: {
-        labels: {{ sales_labels|tojson }},
-        datasets: [{
-            label: 'Sales (GH₵)',
-            data: {{ sales_data|tojson }},
-            borderColor: '#0f766e',
-            backgroundColor: 'rgba(15, 118, 110, 0.1)',
-            fill: true,
-            tension: 0.35,
-            pointRadius: 4,
-            pointBackgroundColor: '#0f766e'
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
-        }
-    }
+new Chart(document.getElementById('salesChart'), {
+  type: 'line',
+  data: {
+    labels: {{ sales_labels|tojson }},
+    datasets: [{ data: {{ sales_data|tojson }}, borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,.1)', fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: '#0f766e' }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
 });
 </script>
 {% endblock %}

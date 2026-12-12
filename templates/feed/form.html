@@ -1,19 +1,65 @@
 {% extends "base.html" %}
-{% block title %}Add Feed – K&G Farms{% endblock %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Add{% endif %} Feed – K&G Farms{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-6">
-<div class="card-modern"><div class="card-header">Add Feed Stock</div><div class="card-body p-4">
-<form method="post">
-<div class="row g-3">
-    <div class="col-md-6"><label class="form-label">Feed name *</label><input type="text" name="feed_name" class="form-control" required placeholder="Layer mash"></div>
-    <div class="col-md-6"><label class="form-label">Category</label><input type="text" name="feed_category" class="form-control" placeholder="Layer / Grower"></div>
-    <div class="col-md-4"><label class="form-label">Quantity *</label><input type="number" step="0.1" name="quantity_in_stock" class="form-control" required></div>
-    <div class="col-md-4"><label class="form-label">Unit</label><input type="text" name="unit" class="form-control" value="bags"></div>
-    <div class="col-md-4"><label class="form-label">Reorder level</label><input type="number" step="0.1" name="reorder_level" class="form-control" value="10"></div>
-    <div class="col-md-6"><label class="form-label">Unit cost (GH₵)</label><input type="number" step="0.01" name="unit_cost" class="form-control"></div>
-    <div class="col-md-6"><label class="form-label">Supplier</label><input type="text" name="supplier" class="form-control"></div>
-    <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
-</div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-kg">Save</button><a href="{{ url_for('feed.inventory') }}" class="btn btn-light">Cancel</a></div>
-</form></div></div></div></div>
+<div class="row justify-content-center"><div class="col-lg-7">
+    <div class="page-header mb-4">
+        <h2 class="page-title">{% if mode == 'edit' %}Edit Feed Stock{% else %}Add Feed Stock{% endif %}</h2>
+        <p class="page-subtitle">{% if mode == 'edit' %}You can correct quantity left, name, cost and reorder level{% else %}Register new feed on the farm{% endif %}</p>
+    </div>
+    <div class="card-ui"><div class="card-body p-4">
+    <form method="post">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Feed name *</label>
+            <input type="text" name="feed_name" class="form-control" required placeholder="Layer mash"
+                   value="{{ item.feed_name if item else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <input type="text" name="feed_category" class="form-control" placeholder="Layer / Grower / Finisher"
+                   value="{{ item.feed_category if item else '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Quantity in stock *</label>
+            <input type="number" step="0.1" name="quantity_in_stock" class="form-control" required
+                   value="{{ item.quantity_in_stock if item else '' }}">
+            <div class="form-text">Edit this anytime to correct stock left</div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Unit</label>
+            <input type="text" name="unit" class="form-control" value="{{ item.unit if item else 'bags' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Reorder level</label>
+            <input type="number" step="0.1" name="reorder_level" class="form-control"
+                   value="{{ item.reorder_level if item else 10 }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Unit cost (GH₵)</label>
+            <input type="number" step="0.01" name="unit_cost" class="form-control"
+                   value="{{ item.unit_cost if item else '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Supplier</label>
+            <input type="text" name="supplier" class="form-control" value="{{ item.supplier if item else '' }}">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Date received</label>
+            <input type="date" name="date_received" class="form-control"
+                   value="{{ item.date_received.isoformat() if item and item.date_received else '' }}">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="2">{{ item.notes if item else '' }}</textarea>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2 flex-wrap">
+        <button type="submit" class="btn btn-primary-ui">
+            <i class="bi bi-check-lg"></i> {% if mode == 'edit' %}Save Changes{% else %}Add Feed{% endif %}
+        </button>
+        <a href="{{ url_for('feed.inventory') }}" class="btn btn-soft">Cancel</a>
+    </div>
+    </form>
+    </div></div>
+</div></div>
 {% endblock %}

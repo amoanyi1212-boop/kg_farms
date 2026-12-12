@@ -2,7 +2,7 @@
 {% block title %}Log Feed Usage – K&G Farms{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-6">
-<div class="card-modern"><div class="card-header">Log Feed Usage</div><div class="card-body p-4">
+<div class="card-ui"><div class="card-header">Log Feed Usage</div><div class="card-body p-4">
 <form method="post">
 <div class="row g-3">
     <div class="col-12"><label class="form-label">Feed *</label>
@@ -15,6 +15,6 @@
     <div class="col-md-6"><label class="form-label">Date</label><input type="date" name="date_given" class="form-control"></div>
     <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
 </div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-kg">Log Usage</button><a href="{{ url_for('feed.log_list') }}" class="btn btn-light">Cancel</a></div>
+<div class="mt-4 d-flex gap-2"><button class="btn btn-primary-ui">Log Usage</button><a href="{{ url_for('feed.log_list') }}" class="btn btn-light">Cancel</a></div>
 </form></div></div></div></div>
 {% endblock %}

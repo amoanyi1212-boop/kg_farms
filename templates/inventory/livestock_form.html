@@ -5,7 +5,7 @@
     <div class="page-header mb-4">
         <h2 class="page-title">{% if item %}Edit Livestock{% else %}Add Livestock{% endif %}</h2>
     </div>
-    <div class="card-modern"><div class="card-body p-4">
+    <div class="card-ui"><div class="card-body p-4">
     <form method="post">
     <div class="row g-3">
         <div class="col-md-6"><label class="form-label">Animal type *</label>
@@ -50,8 +50,8 @@
             <textarea name="notes" class="form-control" rows="2">{{ item.notes if item else '' }}</textarea></div>
     </div>
     <div class="mt-4 d-flex gap-2">
-        <button class="btn btn-kg">{% if item %}Save Changes{% else %}Save{% endif %}</button>
-        <a href="{{ url_for('inventory.livestock') }}" class="btn btn-ghost">Cancel</a>
+        <button class="btn btn-primary-ui">{% if item %}Save Changes{% else %}Save{% endif %}</button>
+        <a href="{{ url_for('inventory.livestock') }}" class="btn btn-soft">Cancel</a>
     </div>
     </form>
     </div></div>

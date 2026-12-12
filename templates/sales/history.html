@@ -1,25 +1,45 @@
 {% extends "base.html" %}
 {% block title %}Sales – K&G Farms{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Sales History</h2>
-    <a href="{{ url_for('sales.add') }}" class="btn btn-kg btn-sm"><i class="bi bi-plus-lg"></i> New Sale</a>
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="page-title">Sales History</h2>
+        <p class="page-subtitle mb-0">All recorded sales · edit or delete if needed</p>
+    </div>
+    <a href="{{ url_for('sales.add') }}" class="btn btn-primary-ui"><i class="bi bi-plus-lg"></i> New Sale</a>
 </div>
-<div class="card-modern">
-<table class="table table-modern mb-0">
-<thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Amount</th><th>Customer</th></tr></thead>
+{% if items %}
+<div class="card-ui">
+<table class="table table-ui mb-0 align-middle">
+<thead>
+<tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Amount</th><th>Customer</th><th></th></tr>
+</thead>
 <tbody>
 {% for s in items %}
 <tr>
     <td>{{ s.sale_date.strftime('%d %b %Y') }}</td>
-    <td><span class="badge-soft badge-soft-info">{{ s.sale_type }}</span></td>
+    <td><span class="pill pill-blue">{{ s.sale_type }}</span></td>
     <td>{{ s.item_description[:40] }}</td>
     <td>{{ s.quantity }}</td>
     <td class="fw-semibold">{{ s.final_amount|currency2 }}</td>
     <td>{{ s.customer_name or '—' }}</td>
+    <td class="text-end text-nowrap">
+        <a href="{{ url_for('sales.edit', item_id=s.id) }}" class="btn btn-sm btn-ghost">Edit</a>
+        <form method="post" action="{{ url_for('sales.delete', item_id=s.id) }}" class="d-inline"
+              onsubmit="return confirm('Delete this sale?');">
+            <button type="submit" class="btn btn-sm btn-ghost text-danger">Delete</button>
+        </form>
+    </td>
 </tr>
-{% else %}
-<tr><td colspan="6" class="text-center text-muted py-5">No sales yet</td></tr>
 {% endfor %}
-</tbody></table></div>
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty">
+    <div class="empty-icon">💰</div>
+    <h5>No sales yet</h5>
+    <a href="{{ url_for('sales.add') }}" class="btn btn-primary-ui mt-2">Record Sale</a>
+</div>
+{% endif %}
 {% endblock %}

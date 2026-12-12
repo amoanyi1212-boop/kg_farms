@@ -82,5 +82,18 @@ def contact():
 def manage_orders():
     if not current_user.is_authenticated:
         return redirect(url_for('auth.login', next='/shop/manage/orders'))
-    orders = ShopOrder.query.order_by(ShopOrder.created_at.desc()).limit(100).all()
+    try:
+        orders = ShopOrder.query.order_by(ShopOrder.created_at.desc()).limit(100).all()
+    except Exception as e:
+        # Schema drift – force column ensure and retry once
+        from database import _ensure_columns
+        from flask import current_app
+        _ensure_columns(current_app)
+        try:
+            from database import db as _db
+            _db.session.rollback()
+            orders = ShopOrder.query.order_by(ShopOrder.created_at.desc()).limit(100).all()
+        except Exception:
+            flash(f'Orders could not load. Database is updating — refresh in a moment. ({e})', 'warning')
+            orders = []
     return render_template('shop/manage_orders.html', orders=orders)

@@ -1,11 +1,125 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
+from sqlalchemy import text, inspect
 import sys
 
 db = SQLAlchemy()
 login_manager = LoginManager()
 login_manager.login_view = 'auth.login'
 login_manager.login_message_category = 'info'
+
+
+def _ensure_columns(app):
+    """Add missing columns on existing tables (create_all does not alter)."""
+    needed = {
+        'shop_orders': [
+            ('customer_email', 'VARCHAR(120)'),
+            ('customer_address', 'TEXT'),
+            ('items_json', 'TEXT'),
+            ('payment_method', "VARCHAR(30) DEFAULT 'Cash on Delivery'"),
+            ('notes', 'TEXT'),
+            ('updated_at', 'TIMESTAMP'),
+            ('status', "VARCHAR(30) DEFAULT 'Pending'"),
+            ('total_amount', 'FLOAT'),
+            ('order_number', 'VARCHAR(30)'),
+        ],
+        'poultry': [
+            ('avg_weight_kg', 'FLOAT'),
+            ('unit_price', 'FLOAT'),
+            ('housing', 'VARCHAR(100)'),
+            ('status', "VARCHAR(20) DEFAULT 'Active'"),
+            ('date_acquired', 'DATE'),
+            ('notes', 'TEXT'),
+            ('updated_at', 'TIMESTAMP'),
+            ('age_weeks', 'INTEGER'),
+            ('breed', 'VARCHAR(100)'),
+        ],
+        'livestock': [
+            ('tag_id', 'VARCHAR(50)'),
+            ('batch_name', 'VARCHAR(100)'),
+            ('gender', 'VARCHAR(10)'),
+            ('age_months', 'INTEGER'),
+            ('weight_kg', 'FLOAT'),
+            ('unit_price', 'FLOAT'),
+            ('health_status', "VARCHAR(50) DEFAULT 'Healthy'"),
+            ('housing', 'VARCHAR(100)'),
+            ('status', "VARCHAR(20) DEFAULT 'Available'"),
+            ('date_acquired', 'DATE'),
+            ('notes', 'TEXT'),
+        ],
+        'egg_inventory': [
+            ('grade', 'VARCHAR(50)'),
+            ('source_batch', 'VARCHAR(100)'),
+            ('crates_in_stock', 'INTEGER DEFAULT 0'),
+            ('loose_eggs', 'INTEGER DEFAULT 0'),
+            ('price_per_crate', 'FLOAT'),
+            ('price_per_egg', 'FLOAT'),
+            ('reorder_level', 'INTEGER DEFAULT 10'),
+            ('collection_date', 'DATE'),
+            ('status', "VARCHAR(20) DEFAULT 'Available'"),
+            ('notes', 'TEXT'),
+        ],
+        'feed_inventory': [
+            ('feed_category', 'VARCHAR(50)'),
+            ('unit_cost', 'FLOAT'),
+            ('reorder_level', 'FLOAT DEFAULT 10'),
+            ('supplier', 'VARCHAR(150)'),
+            ('date_received', 'DATE'),
+            ('notes', 'TEXT'),
+            ('unit', "VARCHAR(30) DEFAULT 'bags'"),
+        ],
+        'sales': [
+            ('discount', 'FLOAT DEFAULT 0'),
+            ('customer_name', 'VARCHAR(150)'),
+            ('customer_phone', 'VARCHAR(20)'),
+            ('payment_method', "VARCHAR(30) DEFAULT 'Cash'"),
+            ('payment_status', "VARCHAR(20) DEFAULT 'Paid'"),
+            ('notes', 'TEXT'),
+        ],
+        'expenses': [
+            ('payment_method', "VARCHAR(30) DEFAULT 'Cash'"),
+            ('notes', 'TEXT'),
+        ],
+        'daily_logbook': [
+            ('day_name', 'VARCHAR(20)'),
+            ('owner_comments', 'TEXT'),
+            ('time_completed', 'VARCHAR(20)'),
+            ('updated_at', 'TIMESTAMP'),
+            ('manager_id', 'INTEGER'),
+        ],
+        'mortality_logs': [
+            ('batch_or_tag', 'VARCHAR(100)'),
+            ('cause', 'VARCHAR(150)'),
+            ('notes', 'TEXT'),
+        ],
+        'users': [
+            ('phone', 'VARCHAR(20)'),
+            ('last_login', 'TIMESTAMP'),
+            ('is_active', 'BOOLEAN DEFAULT TRUE'),
+        ],
+    }
+
+    try:
+        insp = inspect(db.engine)
+        existing_tables = set(insp.get_table_names())
+        with db.engine.begin() as conn:
+            for table, cols in needed.items():
+                if table not in existing_tables:
+                    continue
+                try:
+                    existing_cols = {c['name'] for c in insp.get_columns(table)}
+                except Exception:
+                    continue
+                for col_name, col_type in cols:
+                    if col_name not in existing_cols:
+                        try:
+                            conn.execute(text(f'ALTER TABLE {table} ADD COLUMN {col_name} {col_type}'))
+                            print(f"[K&G Farms] Added column {table}.{col_name}", flush=True)
+                        except Exception as col_err:
+                            print(f"[K&G Farms] Skip {table}.{col_name}: {col_err}", flush=True)
+    except Exception as e:
+        print(f"[K&G Farms] Column migration warning: {e}", file=sys.stderr, flush=True)
+
 
 def init_db(app):
     db.init_app(app)
@@ -16,6 +130,7 @@ def init_db(app):
             import models
             from models import User
             db.create_all()
+            _ensure_columns(app)
             print("[K&G Farms] Database tables ready", flush=True)
 
             admin = User.query.filter_by(username='admin').first()

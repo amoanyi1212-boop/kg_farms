@@ -7,12 +7,12 @@
         <p class="text-muted small mb-0">{{ entry.day_name }} {% if entry.manager %}· {{ entry.manager.full_name }}{% endif %}</p>
     </div>
     <div class="d-flex gap-2">
-        <a href="{{ url_for('logbook.edit', entry_id=entry.id) }}" class="btn btn-kg-outline btn-sm">Edit</a>
+        <a href="{{ url_for('logbook.edit', entry_id=entry.id) }}" class="btn btn-primary-ui-outline btn-sm">Edit</a>
         <a href="{{ url_for('logbook.index') }}" class="btn btn-light btn-sm">Back</a>
     </div>
 </div>
 <div class="row g-3">
-    <div class="col-md-6"><div class="card-modern h-100"><div class="card-header">Birds & Eggs</div><div class="card-body small">
+    <div class="col-md-6"><div class="card-ui h-100"><div class="card-header">Birds & Eggs</div><div class="card-body small">
         <div class="row"><div class="col-6">Opening: <strong>{{ entry.opening_birds or '—' }}</strong></div>
         <div class="col-6">End: <strong>{{ entry.birds_at_end or '—' }}</strong></div>
         <div class="col-6">Deaths: <strong>{{ entry.bird_deaths or 0 }}</strong></div>
@@ -20,18 +20,18 @@
         <div class="col-6">Good eggs: <strong>{{ entry.good_eggs or 0 }}</strong></div>
         <div class="col-6">Total eggs: <strong class="text-success">{{ entry.total_eggs or 0 }}</strong></div></div>
     </div></div></div>
-    <div class="col-md-6"><div class="card-modern h-100"><div class="card-header">Sales</div><div class="card-body small">
+    <div class="col-md-6"><div class="card-ui h-100"><div class="card-header">Sales</div><div class="card-body small">
         Crates sold: <strong>{{ entry.crates_sold or 0 }}</strong><br>
         Money received: <strong class="text-success">{{ entry.money_received|currency2 }}</strong><br>
         Amount owed: <strong>{{ entry.amount_owed|currency2 }}</strong><br>
         Expense: {{ entry.expense_item or 'None' }} {% if entry.expense_amount %}— {{ entry.expense_amount|currency2 }}{% endif %}
     </div></div></div>
-    <div class="col-md-6"><div class="card-modern h-100"><div class="card-header">Feed & Health</div><div class="card-body small">
+    <div class="col-md-6"><div class="card-ui h-100"><div class="card-header">Feed & Health</div><div class="card-body small">
         Feed: {{ entry.feed_type or '—' }} · {{ entry.bags_used or 0 }} bags<br>
         Water: {{ entry.water_available }} · Medicine: {{ entry.medicine_given or 'None' }}<br>
         Checks: Cages {{ entry.check_cages }} · Feeders {{ entry.check_feeders }} · Clean {{ entry.check_cleanliness }}
     </div></div></div>
-    <div class="col-md-6"><div class="card-modern h-100"><div class="card-header">Staff & Problems</div><div class="card-body small">
+    <div class="col-md-6"><div class="card-ui h-100"><div class="card-header">Staff & Problems</div><div class="card-body small">
         Staff: {{ entry.staff_name or '—' }} ({{ entry.staff_present }})<br>
         Work: {{ entry.staff_work_done or '—' }}<br>
         Problems: {{ entry.problems_action or 'None' }}<br>

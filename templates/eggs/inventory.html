@@ -1,16 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Egg Stock – K&G Farms{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Egg Inventory</h2>
-    <div class="d-flex gap-2">
-        <a href="{{ url_for('eggs.collect') }}" class="btn btn-kg btn-sm"><i class="bi bi-plus-lg"></i> Daily Collection</a>
-        <a href="{{ url_for('eggs.collections') }}" class="btn btn-kg-outline btn-sm">History</a>
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="page-title">Egg Inventory</h2>
+        <p class="page-subtitle mb-0">Stock on hand · edit crates and loose eggs anytime</p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('eggs.add_stock') }}" class="btn btn-primary-ui"><i class="bi bi-plus-lg"></i> Add Stock</a>
+        <a href="{{ url_for('eggs.collect') }}" class="btn btn-primary-ui-outline">Daily Collection</a>
+        <a href="{{ url_for('eggs.collections') }}" class="btn btn-soft">History</a>
     </div>
 </div>
-<div class="card-modern">
-<table class="table table-modern mb-0">
-<thead><tr><th>Type</th><th>Grade</th><th>Crates</th><th>Loose</th><th>Total eggs</th><th>Status</th></tr></thead>
+{% if items %}
+<div class="card-ui">
+<table class="table table-ui mb-0 align-middle">
+<thead>
+<tr><th>Type</th><th>Grade</th><th>Crates</th><th>Loose</th><th>Total eggs</th><th>Status</th><th></th></tr>
+</thead>
 <tbody>
 {% for e in items %}
 <tr>
@@ -18,11 +25,26 @@
     <td>{{ e.grade or '—' }}</td>
     <td>{{ e.crates_in_stock }}</td>
     <td>{{ e.loose_eggs }}</td>
-    <td>{{ e.total_eggs }}</td>
-    <td><span class="badge-soft badge-soft-success">{{ e.status }}</span></td>
+    <td class="fw-bold">{{ e.total_eggs }}</td>
+    <td><span class="pill pill-green">{{ e.status }}</span></td>
+    <td class="text-end text-nowrap">
+        <a href="{{ url_for('eggs.edit_stock', item_id=e.id) }}" class="btn btn-sm btn-ghost">Edit</a>
+        <form method="post" action="{{ url_for('eggs.delete_stock', item_id=e.id) }}" class="d-inline"
+              onsubmit="return confirm('Delete this stock entry?');">
+            <button type="submit" class="btn btn-sm btn-ghost text-danger">Delete</button>
+        </form>
+    </td>
 </tr>
-{% else %}
-<tr><td colspan="6" class="text-center text-muted py-5">No egg stock entries. Record collections first.</td></tr>
 {% endfor %}
-</tbody></table></div>
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty">
+    <div class="empty-icon">🥚</div>
+    <h5>No egg stock entries</h5>
+    <p class="text-muted">Add stock or record daily collections.</p>
+    <a href="{{ url_for('eggs.add_stock') }}" class="btn btn-primary-ui">Add Stock</a>
+</div>
+{% endif %}
 {% endblock %}

@@ -8,7 +8,7 @@
         <h2 class="page-title">{% if mode == 'edit' %}Edit Batch{% else %}Add Poultry Batch{% endif %}</h2>
         <p class="page-subtitle">Age is calculated automatically from the date birds arrived on the farm</p>
     </div>
-    <div class="card-modern">
+    <div class="card-ui">
         <div class="card-body p-4">
             <form method="post">
                 <div class="row g-3">
@@ -69,7 +69,7 @@
                     </div>
                     {% if item and item.date_acquired %}
                     <div class="col-12">
-                        <div class="info-banner">
+                        <div class="callout">
                             <i class="bi bi-calculator"></i>
                             Current calculated age: <strong>{{ item.age_display }}</strong>
                             ({{ item.calculated_age_weeks }} weeks · arrived {{ item.date_acquired.strftime('%d %b %Y') }})
@@ -82,10 +82,10 @@
                     </div>
                 </div>
                 <div class="mt-4 d-flex gap-2 flex-wrap">
-                    <button type="submit" class="btn btn-kg">
+                    <button type="submit" class="btn btn-primary-ui">
                         <i class="bi bi-check-lg"></i> {% if mode == 'edit' %}Save Changes{% else %}Add Batch{% endif %}
                     </button>
-                    <a href="{{ url_for('inventory.poultry') }}" class="btn btn-ghost">Cancel</a>
+                    <a href="{{ url_for('inventory.poultry') }}" class="btn btn-soft">Cancel</a>
                 </div>
             </form>
         </div>

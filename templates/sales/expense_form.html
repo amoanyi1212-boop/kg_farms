@@ -1,22 +1,54 @@
 {% extends "base.html" %}
-{% block title %}Add Expense – K&G Farms{% endblock %}
+{% block title %}{% if mode == 'edit' %}Edit Expense{% else %}Add Expense{% endif %} – K&G Farms{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-6">
-<div class="card-modern"><div class="card-header">Record Expense</div><div class="card-body p-4">
-<form method="post">
-<div class="row g-3">
-    <div class="col-md-6"><label class="form-label">Category *</label>
-        <select name="category" class="form-select" required>
-            <option>Feed</option><option>Medicine</option><option>Labour</option><option>Transport</option>
-            <option>Utilities</option><option>Equipment</option><option>Repairs</option><option>Other</option>
-        </select></div>
-    <div class="col-md-6"><label class="form-label">Amount (GH₵) *</label><input type="number" step="0.01" name="amount" class="form-control" required></div>
-    <div class="col-12"><label class="form-label">Description *</label><input type="text" name="description" class="form-control" required></div>
-    <div class="col-md-6"><label class="form-label">Payment method</label>
-        <select name="payment_method" class="form-select"><option>Cash</option><option>Mobile Money</option><option>Bank Transfer</option></select></div>
-    <div class="col-md-6"><label class="form-label">Date</label><input type="date" name="expense_date" class="form-control"></div>
-    <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
-</div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-kg">Save</button><a href="{{ url_for('sales.expenses') }}" class="btn btn-light">Cancel</a></div>
-</form></div></div></div></div>
+    <div class="page-header mb-4">
+        <h2 class="page-title">{% if mode == 'edit' %}Edit Expense{% else %}Record Expense{% endif %}</h2>
+    </div>
+    <div class="card-ui"><div class="card-body p-4">
+    <form method="post">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Category *</label>
+            <select name="category" class="form-select" required>
+                {% for c in ['Feed','Medicine','Labour','Transport','Utilities','Equipment','Repairs','Other'] %}
+                <option value="{{ c }}" {% if item and item.category == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Amount (GH₵) *</label>
+            <input type="number" step="0.01" name="amount" class="form-control" required
+                   value="{{ item.amount if item else '' }}">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Description *</label>
+            <input type="text" name="description" class="form-control" required
+                   value="{{ item.description if item else '' }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Payment method</label>
+            <select name="payment_method" class="form-select">
+                {% for m in ['Cash','Mobile Money','Bank Transfer'] %}
+                <option value="{{ m }}" {% if item and item.payment_method == m %}selected{% endif %}>{{ m }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Date</label>
+            <input type="date" name="expense_date" class="form-control"
+                   value="{{ item.expense_date.isoformat() if item and item.expense_date else '' }}">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="2">{{ item.notes if item else '' }}</textarea>
+        </div>
+    </div>
+    <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-primary-ui">{% if mode == 'edit' %}Save Changes{% else %}Save{% endif %}</button>
+        <a href="{{ url_for('sales.expenses') }}" class="btn btn-soft">Cancel</a>
+    </div>
+    </form>
+    </div></div>
+</div></div>
 {% endblock %}
