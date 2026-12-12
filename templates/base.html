@@ -2,147 +2,280 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#1E3A5F">
-    <meta name="description" content="K&G Farms - Ghana's trusted poultry and livestock supplier">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}K&G Farms{% endblock %}</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="{{ url_for('static', filename='css/style.css') }}?v=20261112" rel="stylesheet">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐔</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --kg-primary: #0f766e;
+            --kg-primary-dark: #0d5c56;
+            --kg-primary-light: #14b8a6;
+            --kg-sidebar: #0f172a;
+            --kg-bg: #f1f5f9;
+            --kg-card: #ffffff;
+            --kg-text: #1e293b;
+            --kg-muted: #64748b;
+            --kg-success: #10b981;
+            --kg-warning: #f59e0b;
+            --kg-danger: #ef4444;
+            --sidebar-width: 260px;
+        }
+        * { font-family: 'Inter', system-ui, sans-serif; }
+        body { background: var(--kg-bg); color: var(--kg-text); margin: 0; }
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0f172a 0%, #134e4a 100%);
+            min-height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+        .sidebar .brand {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar .brand h4 {
+            color: #fff; margin: 0; font-weight: 700; font-size: 1.15rem;
+        }
+        .sidebar .brand small { color: rgba(255,255,255,0.55); font-size: 0.75rem; }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,0.7);
+            padding: 0.65rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: #fff;
+            background: rgba(20,184,166,0.15);
+            border-left-color: var(--kg-primary-light);
+        }
+        .sidebar .nav-link i { width: 22px; margin-right: 8px; }
+        .sidebar .nav-section {
+            padding: 1rem 1.5rem 0.35rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: rgba(255,255,255,0.4);
+            font-weight: 600;
+        }
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+        }
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.85rem 1.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .content-area { padding: 1.5rem 1.75rem; }
+        .stat-card {
+            background: var(--kg-card);
+            border-radius: 14px;
+            padding: 1.25rem 1.35rem;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            height: 100%;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.06); }
+        .stat-card .icon-box {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+        .stat-card .label { font-size: 0.8rem; color: var(--kg-muted); font-weight: 500; }
+        .stat-card .value { font-size: 1.5rem; font-weight: 700; margin-top: 0.15rem; }
+        .card-modern {
+            background: var(--kg-card);
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .card-modern .card-header {
+            background: transparent;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+        }
+        .btn-kg {
+            background: var(--kg-primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            padding: 0.5rem 1.15rem;
+        }
+        .btn-kg:hover { background: var(--kg-primary-dark); color: #fff; }
+        .btn-kg-outline {
+            border: 1.5px solid var(--kg-primary);
+            color: var(--kg-primary);
+            border-radius: 10px;
+            font-weight: 600;
+            background: transparent;
+        }
+        .btn-kg-outline:hover { background: var(--kg-primary); color: #fff; }
+        .table-modern { font-size: 0.9rem; }
+        .table-modern thead th {
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--kg-muted);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .badge-soft {
+            font-weight: 600;
+            font-size: 0.75rem;
+            padding: 0.35em 0.65em;
+            border-radius: 6px;
+        }
+        .badge-soft-success { background: #d1fae5; color: #065f46; }
+        .badge-soft-warning { background: #fef3c7; color: #92400e; }
+        .badge-soft-danger { background: #fee2e2; color: #991b1b; }
+        .badge-soft-info { background: #e0f2fe; color: #075985; }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border-color: #e2e8f0;
+            padding: 0.55rem 0.9rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--kg-primary-light);
+            box-shadow: 0 0 0 3px rgba(20,184,166,0.15);
+        }
+        .alert { border-radius: 10px; border: none; }
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+        .sidebar-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+        }
+        .sidebar-overlay.show { display: block; }
+    </style>
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
-
 {% if current_user.is_authenticated %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-farm sticky-top" data-bs-theme="dark" style="background: linear-gradient(135deg, #0F2340 0%, #1E3A5F 60%, #2C5282 100%) !important;">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="{{ url_for('dashboard.index') }}">
-            <i class="bi bi-buildings-fill"></i> K&G Farms
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" id="sidebar">
+    <div class="brand">
+        <h4>🐔 K&G Farms</h4>
+        <small>Farm Management System</small>
+    </div>
+    <nav class="nav flex-column py-2">
+        <a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
+            <i class="bi bi-grid-1x2-fill"></i> Dashboard
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navMain">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('dashboard.index') }}">
-                        <i class="bi bi-speedometer2"></i> Dashboard
-                    </a>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                        <i class="bi bi-box-seam-fill"></i> Inventory
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ url_for('inventory.poultry') }}"><i class="bi bi-egg-fried"></i> Poultry</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('inventory.livestock') }}"><i class="bi bi-heart-pulse-fill"></i> Livestock</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('eggs.inventory') }}"><i class="bi bi-egg-fill"></i> Eggs</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ url_for('eggs.daily_collection') }}"><i class="bi bi-basket-fill"></i> Daily Egg Collection</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('inventory.mortality') }}"><i class="bi bi-x-octagon-fill"></i> Mortality Log</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                        <i class="bi bi-cart-check-fill"></i> Sales
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ url_for('sales.daily_sales') }}"><i class="bi bi-calendar-day"></i> Today's Sales</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('sales.add_sale') }}"><i class="bi bi-plus-circle-fill"></i> New Sale</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('sales.sales_history') }}"><i class="bi bi-clock-history"></i> Sales History</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ url_for('sales.expenses') }}"><i class="bi bi-receipt"></i> Expenses</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                        <i class="bi bi-basket-fill"></i> Feed
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ url_for('feed.feed_inventory') }}"><i class="bi bi-box-fill"></i> Feed Stock</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('feed.add_feed') }}"><i class="bi bi-plus-circle-fill"></i> Add Feed</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('feed.feed_log') }}"><i class="bi bi-journal-text"></i> Feed Log</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('feed.feed_schedule') }}"><i class="bi bi-calendar-week-fill"></i> Schedule</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                        <i class="bi bi-bar-chart-line-fill"></i> Reports
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="{{ url_for('reports.summary') }}"><i class="bi bi-pie-chart-fill"></i> Summary</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('reports.daily_report') }}"><i class="bi bi-calendar-day-fill"></i> Daily Report</a></li>
-                        <li><a class="dropdown-item" href="{{ url_for('reports.monthly_report') }}"><i class="bi bi-calendar-month-fill"></i> Monthly Report</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ url_for('reports.logbook') }}"><i class="bi bi-journal-text"></i> Daily Logbook</a></li>
-                    </ul>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('shop.manage_orders') }}">
-                        <i class="bi bi-bag-check-fill"></i> Orders
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ url_for('shop.home') }}" target="_blank">
-                        <i class="bi bi-shop-window"></i> View Shop
-                    </a>
-                </li>
-            </ul>
-            <ul class="navbar-nav">
-                {% if current_user.is_admin() %}
-                <li class="nav-item">
-                    <a class="nav-link text-warning" href="{{ url_for('auth.manage_users') }}">
-                        <i class="bi bi-people-fill"></i> Users
-                    </a>
-                </li>
-                {% endif %}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle"></i> {{ current_user.full_name.split()[0] }}
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><span class="dropdown-item-text text-muted small">
-                            <i class="bi bi-shield-check"></i> {{ current_user.role|capitalize }}</span></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ url_for('auth.change_password') }}"><i class="bi bi-key-fill"></i> Change Password</a></li>
-                        <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
-                    </ul>
-                </li>
-            </ul>
+
+        <div class="nav-section">Farm Operations</div>
+        <a class="nav-link {% if 'inventory.poultry' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('inventory.poultry') }}">
+            <i class="bi bi-egg-fried"></i> Poultry
+        </a>
+        <a class="nav-link {% if 'inventory.livestock' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('inventory.livestock') }}">
+            <i class="bi bi-heart-pulse"></i> Livestock
+        </a>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('eggs.') %}active{% endif %}" href="{{ url_for('eggs.inventory') }}">
+            <i class="bi bi-egg"></i> Eggs
+        </a>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('feed.') %}active{% endif %}" href="{{ url_for('feed.inventory') }}">
+            <i class="bi bi-basket2"></i> Feed
+        </a>
+        <a class="nav-link {% if 'mortality' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('inventory.mortality') }}">
+            <i class="bi bi-clipboard2-pulse"></i> Mortality
+        </a>
+
+        <div class="nav-section">Finance</div>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('sales.') %}active{% endif %}" href="{{ url_for('sales.history') }}">
+            <i class="bi bi-cash-stack"></i> Sales
+        </a>
+        <a class="nav-link" href="{{ url_for('sales.expenses') }}">
+            <i class="bi bi-receipt"></i> Expenses
+        </a>
+
+        <div class="nav-section">Records</div>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('logbook.') %}active{% endif %}" href="{{ url_for('logbook.index') }}">
+            <i class="bi bi-journal-text"></i> Daily Logbook
+        </a>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.summary') }}">
+            <i class="bi bi-bar-chart-line"></i> Reports
+        </a>
+
+        <div class="nav-section">Shop</div>
+        <a class="nav-link" href="{{ url_for('shop.manage_orders') }}">
+            <i class="bi bi-bag-check"></i> Orders
+        </a>
+        <a class="nav-link" href="{{ url_for('shop.home') }}" target="_blank">
+            <i class="bi bi-shop"></i> View Public Shop
+        </a>
+
+        {% if current_user.is_admin() %}
+        <div class="nav-section">Admin</div>
+        <a class="nav-link {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.users') }}">
+            <i class="bi bi-people"></i> Users
+        </a>
+        {% endif %}
+    </nav>
+</aside>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-sm btn-light d-lg-none" onclick="toggleSidebar()">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <span class="text-muted small d-none d-md-inline">{% block page_title %}Overview{% endblock %}</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="small text-muted">{{ current_user.full_name }} · <span class="text-capitalize">{{ current_user.role }}</span></span>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </a>
         </div>
     </div>
-</nav>
-{% endif %}
-
-<div class="container-fluid mt-2">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
+    <div class="content-area">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
         {% for category, message in messages %}
         <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
-            {% if category == 'success' %}<i class="bi bi-check-circle-fill"></i>
-            {% elif category == 'danger' %}<i class="bi bi-exclamation-triangle-fill"></i>
-            {% elif category == 'warning' %}<i class="bi bi-exclamation-circle-fill"></i>
-            {% elif category == 'info' %}<i class="bi bi-info-circle-fill"></i>
-            {% endif %}
-            <div>{{ message }}</div>
+            {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         {% endfor %}
-    {% endif %}
-    {% endwith %}
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
 </div>
+{% else %}
+    {% block public_content %}{% endblock %}
+{% endif %}
 
-<main class="container-fluid py-2">
-    {% block content %}{% endblock %}
-</main>
-
-<footer class="bg-farm text-white text-center py-3 mt-4">
-    <small><i class="bi bi-buildings-fill"></i> &copy; 2026 K&G Farms, Ghana. All rights reserved. | Poultry & Livestock Management</small>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
-{% block scripts %}{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+    document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+</script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

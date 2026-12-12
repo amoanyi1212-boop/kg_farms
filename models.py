@@ -11,11 +11,11 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(256), nullable=False)
     full_name = db.Column(db.String(150), nullable=False)
-    phone = db.Column(db.String(20), nullable=True)
-    role = db.Column(db.String(20), default='staff')
+    phone = db.Column(db.String(20))
+    role = db.Column(db.String(20), default='staff')  # admin, manager, staff
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    last_login = db.Column(db.DateTime, nullable=True)
+    last_login = db.Column(db.DateTime)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -25,6 +25,9 @@ class User(UserMixin, db.Model):
 
     def is_admin(self):
         return self.role == 'admin'
+
+    def is_manager_or_above(self):
+        return self.role in ('admin', 'manager')
 
 
 @login_manager.user_loader
@@ -36,172 +39,129 @@ class Poultry(db.Model):
     __tablename__ = 'poultry'
     id = db.Column(db.Integer, primary_key=True)
     bird_type = db.Column(db.String(50), nullable=False)
-    breed = db.Column(db.String(100), nullable=True)
+    breed = db.Column(db.String(100))
     batch_name = db.Column(db.String(100), nullable=False)
-    quantity = db.Column(db.Integer, nullable=False, default=0)
-    age_weeks = db.Column(db.Integer, nullable=True)
-    avg_weight_kg = db.Column(db.Float, nullable=True)
-    unit_price = db.Column(db.Float, nullable=True)
-    housing = db.Column(db.String(100), nullable=True)
-    status = db.Column(db.String(20), default='Available')
+    quantity = db.Column(db.Integer, default=0)
+    age_weeks = db.Column(db.Integer)
+    avg_weight_kg = db.Column(db.Float)
+    unit_price = db.Column(db.Float)
+    housing = db.Column(db.String(100))
+    status = db.Column(db.String(20), default='Active')
     date_acquired = db.Column(db.Date, default=date.today)
-    notes = db.Column(db.Text, nullable=True)
-    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    notes = db.Column(db.Text)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    creator = db.relationship('User', backref='poultry_entries')
-
-    @property
-    def total_value(self):
-        if self.unit_price and self.quantity:
-            return self.quantity * self.unit_price
-        return 0.0
 
 
 class Livestock(db.Model):
     __tablename__ = 'livestock'
     id = db.Column(db.Integer, primary_key=True)
     animal_type = db.Column(db.String(50), nullable=False)
-    breed = db.Column(db.String(100), nullable=True)
-    tag_id = db.Column(db.String(50), unique=True, nullable=True)
-    batch_name = db.Column(db.String(100), nullable=True)
-    quantity = db.Column(db.Integer, nullable=False, default=1)
-    gender = db.Column(db.String(10), nullable=True)
-    age_months = db.Column(db.Integer, nullable=True)
-    weight_kg = db.Column(db.Float, nullable=True)
-    color_markings = db.Column(db.String(100), nullable=True)
-    unit_price = db.Column(db.Float, nullable=True)
+    breed = db.Column(db.String(100))
+    tag_id = db.Column(db.String(50), unique=True)
+    batch_name = db.Column(db.String(100))
+    quantity = db.Column(db.Integer, default=1)
+    gender = db.Column(db.String(10))
+    age_months = db.Column(db.Integer)
+    weight_kg = db.Column(db.Float)
+    unit_price = db.Column(db.Float)
     health_status = db.Column(db.String(50), default='Healthy')
-    housing = db.Column(db.String(100), nullable=True)
+    housing = db.Column(db.String(100))
     status = db.Column(db.String(20), default='Available')
     date_acquired = db.Column(db.Date, default=date.today)
-    vaccination_status = db.Column(db.String(100), nullable=True)
-    notes = db.Column(db.Text, nullable=True)
-    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    notes = db.Column(db.Text)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    creator = db.relationship('User', backref='livestock_entries')
-
-    @property
-    def total_value(self):
-        if self.unit_price and self.quantity:
-            return self.quantity * self.unit_price
-        return 0.0
 
 
 class EggInventory(db.Model):
-    """Egg stock tracking with crate & piece counts"""
     __tablename__ = 'egg_inventory'
     id = db.Column(db.Integer, primary_key=True)
-    egg_type = db.Column(db.String(50), nullable=False)  # Chicken, Turkey, Duck, Guinea, Quail
-    egg_size = db.Column(db.String(20), nullable=True)  # Small, Medium, Large, Extra Large, Jumbo
-    egg_color = db.Column(db.String(30), nullable=True)  # White, Brown, Speckled
-    grade = db.Column(db.String(50), nullable=True)  # Grade A (Premium), etc.
-    source_batch = db.Column(db.String(100), nullable=True)  # Which poultry batch laid them
-    crates_in_stock = db.Column(db.Integer, nullable=False, default=0)  # 1 crate = 30 eggs
-    loose_eggs = db.Column(db.Integer, nullable=False, default=0)  # Eggs not in crate
-    price_per_crate = db.Column(db.Float, nullable=True)
-    price_per_egg = db.Column(db.Float, nullable=True)
-    reorder_level = db.Column(db.Integer, default=10)  # Alert when crates drop below
+    egg_type = db.Column(db.String(50), nullable=False, default='Chicken')
+    grade = db.Column(db.String(50))
+    source_batch = db.Column(db.String(100))
+    crates_in_stock = db.Column(db.Integer, default=0)
+    loose_eggs = db.Column(db.Integer, default=0)
+    price_per_crate = db.Column(db.Float)
+    price_per_egg = db.Column(db.Float)
+    reorder_level = db.Column(db.Integer, default=10)
     collection_date = db.Column(db.Date, default=date.today)
-    expiry_date = db.Column(db.Date, nullable=True)
-    storage_location = db.Column(db.String(100), nullable=True)
-    status = db.Column(db.String(20), default='Available')  # Available, Sold, Broken, Expired
-    notes = db.Column(db.Text, nullable=True)
-    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    status = db.Column(db.String(20), default='Available')
+    notes = db.Column(db.Text)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    creator = db.relationship('User', backref='egg_entries')
 
     @property
     def total_eggs(self):
-        return (self.crates_in_stock * 30) + self.loose_eggs
+        return (self.crates_in_stock or 0) * 30 + (self.loose_eggs or 0)
+
+
+class EggCollection(db.Model):
+    __tablename__ = 'egg_collections'
+    id = db.Column(db.Integer, primary_key=True)
+    collection_date = db.Column(db.Date, default=date.today, index=True)
+    good_eggs = db.Column(db.Integer, default=0)
+    broken_eggs = db.Column(db.Integer, default=0)
+    soft_shell = db.Column(db.Integer, default=0)
+    source_batch = db.Column(db.String(100))
+    collected_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     @property
-    def total_value(self):
-        crate_value = (self.crates_in_stock * (self.price_per_crate or 0))
-        loose_value = (self.loose_eggs * (self.price_per_egg or 0))
-        return crate_value + loose_value
-
-    @property
-    def is_low_stock(self):
-        return self.crates_in_stock <= self.reorder_level
-
-    @property
-    def is_expired(self):
-        if self.expiry_date:
-            return self.expiry_date < date.today()
-        return False
+    def total(self):
+        return (self.good_eggs or 0) + (self.broken_eggs or 0) + (self.soft_shell or 0)
 
 
 class FeedInventory(db.Model):
     __tablename__ = 'feed_inventory'
     id = db.Column(db.Integer, primary_key=True)
     feed_name = db.Column(db.String(100), nullable=False)
-    feed_category = db.Column(db.String(50), nullable=True)
-    supplier = db.Column(db.String(150), nullable=True)
-    quantity_in_stock = db.Column(db.Float, nullable=False, default=0.0)
-    unit = db.Column(db.String(30), default='kg')
-    unit_cost = db.Column(db.Float, nullable=True)
-    reorder_level = db.Column(db.Float, default=50.0)
-    batch_number = db.Column(db.String(50), nullable=True)
-    expiry_date = db.Column(db.Date, nullable=True)
-    storage_location = db.Column(db.String(100), nullable=True)
+    feed_category = db.Column(db.String(50))
+    quantity_in_stock = db.Column(db.Float, default=0)
+    unit = db.Column(db.String(30), default='bags')
+    unit_cost = db.Column(db.Float)
+    reorder_level = db.Column(db.Float, default=10)
+    supplier = db.Column(db.String(150))
     date_received = db.Column(db.Date, default=date.today)
-    notes = db.Column(db.Text, nullable=True)
-    created_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    creator = db.relationship('User', backref='feed_entries')
-
-    @property
-    def total_value(self):
-        if self.unit_cost and self.quantity_in_stock:
-            return self.quantity_in_stock * self.unit_cost
-        return 0.0
-
-    @property
-    def is_low_stock(self):
-        return self.quantity_in_stock <= self.reorder_level
 
 
 class FeedLog(db.Model):
-    __tablename__ = 'feed_log'
+    __tablename__ = 'feed_logs'
     id = db.Column(db.Integer, primary_key=True)
-    feed_id = db.Column(db.Integer, db.ForeignKey('feed_inventory.id'), nullable=False)
-    target_group = db.Column(db.String(100), nullable=False)
-    animal_type = db.Column(db.String(50), nullable=False)
+    feed_id = db.Column(db.Integer, db.ForeignKey('feed_inventory.id'))
     quantity_given = db.Column(db.Float, nullable=False)
-    unit = db.Column(db.String(30), default='kg')
-    feeding_time = db.Column(db.String(20), nullable=True)
+    unit = db.Column(db.String(30), default='bags')
+    animal_type = db.Column(db.String(50))
     date_given = db.Column(db.Date, default=date.today)
-    fed_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
-    notes = db.Column(db.Text, nullable=True)
+    fed_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    feed = db.relationship('FeedInventory', backref='consumption_logs')
-    feeder = db.relationship('User', backref='feed_logs')
+    feed = db.relationship('FeedInventory', backref='logs')
 
 
 class Sale(db.Model):
     __tablename__ = 'sales'
     id = db.Column(db.Integer, primary_key=True)
-    sale_type = db.Column(db.String(20), nullable=False)
+    sale_type = db.Column(db.String(30), nullable=False)  # eggs, poultry, livestock
     item_description = db.Column(db.String(200), nullable=False)
-    quantity = db.Column(db.Integer, nullable=False)
+    quantity = db.Column(db.Float, nullable=False)
     unit_price = db.Column(db.Float, nullable=False)
     total_amount = db.Column(db.Float, nullable=False)
-    discount = db.Column(db.Float, default=0.0)
+    discount = db.Column(db.Float, default=0)
     final_amount = db.Column(db.Float, nullable=False)
-    customer_name = db.Column(db.String(150), nullable=True)
-    customer_phone = db.Column(db.String(20), nullable=True)
+    customer_name = db.Column(db.String(150))
+    customer_phone = db.Column(db.String(20))
     payment_method = db.Column(db.String(30), default='Cash')
     payment_status = db.Column(db.String(20), default='Paid')
-    receipt_number = db.Column(db.String(50), unique=True, nullable=True)
-    sale_date = db.Column(db.Date, default=date.today)
-    notes = db.Column(db.Text, nullable=True)
-    sold_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    sale_date = db.Column(db.Date, default=date.today, index=True)
+    notes = db.Column(db.Text)
+    sold_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    seller = db.relationship('User', backref='sales_made')
+    seller = db.relationship('User', backref='sales')
 
 
 class Expense(db.Model):
@@ -211,42 +171,84 @@ class Expense(db.Model):
     description = db.Column(db.String(250), nullable=False)
     amount = db.Column(db.Float, nullable=False)
     payment_method = db.Column(db.String(30), default='Cash')
-    expense_date = db.Column(db.Date, default=date.today)
-    recorded_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
-    notes = db.Column(db.Text, nullable=True)
+    expense_date = db.Column(db.Date, default=date.today, index=True)
+    recorded_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    recorder = db.relationship('User', backref='expenses_recorded')
 
 
 class MortalityLog(db.Model):
-    __tablename__ = 'mortality_log'
+    __tablename__ = 'mortality_logs'
     id = db.Column(db.Integer, primary_key=True)
-    animal_category = db.Column(db.String(20), nullable=False)
-    animal_type = db.Column(db.String(50), nullable=False)
-    batch_or_tag = db.Column(db.String(100), nullable=True)
-    quantity_dead = db.Column(db.Integer, nullable=False, default=1)
-    suspected_cause = db.Column(db.String(200), nullable=True)
-    date_of_death = db.Column(db.Date, default=date.today)
-    reported_by = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
-    notes = db.Column(db.Text, nullable=True)
+    animal_category = db.Column(db.String(30), nullable=False)  # poultry / livestock
+    animal_type = db.Column(db.String(50))
+    batch_or_tag = db.Column(db.String(100))
+    quantity_dead = db.Column(db.Integer, default=1)
+    cause = db.Column(db.String(150))
+    date_of_death = db.Column(db.Date, default=date.today, index=True)
+    recorded_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    reporter = db.relationship('User', backref='mortality_reports')
+
+
+class DailyLogbook(db.Model):
+    __tablename__ = 'daily_logbook'
+    id = db.Column(db.Integer, primary_key=True)
+    log_date = db.Column(db.Date, unique=True, nullable=False, index=True)
+    day_name = db.Column(db.String(20))
+    opening_birds = db.Column(db.Integer)
+    bird_deaths = db.Column(db.Integer, default=0)
+    sick_birds = db.Column(db.Integer, default=0)
+    birds_at_end = db.Column(db.Integer)
+    good_eggs = db.Column(db.Integer, default=0)
+    broken_eggs = db.Column(db.Integer, default=0)
+    soft_shell_eggs = db.Column(db.Integer, default=0)
+    total_eggs = db.Column(db.Integer, default=0)
+    feed_type = db.Column(db.String(100))
+    bags_used = db.Column(db.Float)
+    feed_remaining = db.Column(db.String(100))
+    water_available = db.Column(db.String(10), default='YES')
+    feed_water_problem = db.Column(db.String(10), default='NO')
+    feed_water_action = db.Column(db.Text)
+    medicine_given = db.Column(db.String(250))
+    medicine_reason = db.Column(db.String(250))
+    check_cages = db.Column(db.String(30), default='OK')
+    check_feeders = db.Column(db.String(30), default='OK')
+    check_egg_manure = db.Column(db.String(30), default='OK')
+    check_cleanliness = db.Column(db.String(30), default='OK')
+    check_remarks = db.Column(db.Text)
+    crates_sold = db.Column(db.Float, default=0)
+    price_per_crate = db.Column(db.Float)
+    money_received = db.Column(db.Float, default=0)
+    amount_owed = db.Column(db.Float, default=0)
+    expense_item = db.Column(db.String(200))
+    expense_amount = db.Column(db.Float)
+    receipt_available = db.Column(db.String(10), default='NO')
+    staff_name = db.Column(db.String(150))
+    staff_present = db.Column(db.String(10), default='YES')
+    staff_work_done = db.Column(db.Text)
+    problems_action = db.Column(db.Text)
+    owner_attention = db.Column(db.Text)
+    time_completed = db.Column(db.String(20))
+    owner_comments = db.Column(db.Text)
+    manager_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    manager = db.relationship('User', backref='logbook_entries')
 
 
 class ShopOrder(db.Model):
     __tablename__ = 'shop_orders'
     id = db.Column(db.Integer, primary_key=True)
-    order_number = db.Column(db.String(50), unique=True, nullable=False)
+    order_number = db.Column(db.String(30), unique=True)
     customer_name = db.Column(db.String(150), nullable=False)
     customer_phone = db.Column(db.String(20), nullable=False)
-    customer_email = db.Column(db.String(120), nullable=True)
-    customer_location = db.Column(db.String(200), nullable=True)
-    item_type = db.Column(db.String(20), nullable=False)
-    item_description = db.Column(db.String(200), nullable=False)
-    quantity = db.Column(db.Integer, nullable=False, default=1)
-    preferred_date = db.Column(db.Date, nullable=True)
-    status = db.Column(db.String(20), default='Pending')
-    admin_notes = db.Column(db.Text, nullable=True)
-    notes = db.Column(db.Text, nullable=True)
+    customer_email = db.Column(db.String(120))
+    customer_address = db.Column(db.Text)
+    items_json = db.Column(db.Text)  # simple JSON string of cart
+    total_amount = db.Column(db.Float, nullable=False)
+    status = db.Column(db.String(30), default='Pending')  # Pending, Confirmed, Delivered, Cancelled
+    payment_method = db.Column(db.String(30), default='Cash on Delivery')
+    notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

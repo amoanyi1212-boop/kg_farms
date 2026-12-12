@@ -1,16 +1,23 @@
 {% extends "base.html" %}
-{% block title %}Summary Report - K&G Farms{% endblock %}
+{% block title %}Reports – K&G Farms{% endblock %}
 {% block content %}
-<h3 class="fw-bold text-success mb-3"><i class="bi bi-pie-chart"></i> Farm Summary</h3>
-<div class="row g-3 mb-3">
-    <div class="col-md-3"><div class="card bg-success text-white text-center p-3"><h6>All-Time Revenue</h6><h3>GH₵ {{ "{:,.0f}".format(total_revenue) }}</h3></div></div>
-    <div class="col-md-3"><div class="card bg-danger text-white text-center p-3"><h6>All-Time Expenses</h6><h3>GH₵ {{ "{:,.0f}".format(total_expenses) }}</h3></div></div>
-    <div class="col-md-3"><div class="card bg-primary text-white text-center p-3"><h6>Net Profit</h6><h3>GH₵ {{ "{:,.0f}".format(total_profit) }}</h3></div></div>
-    <div class="col-md-3"><div class="card bg-info text-white text-center p-3"><h6>Total Deaths</h6><h3>{{ total_deaths }}</h3></div></div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Reports Summary</h2>
+    <a href="{{ url_for('reports.daily') }}" class="btn btn-kg-outline btn-sm">Daily Report</a>
 </div>
-<div class="row g-3 mb-3">
-    <div class="col-md-4"><div class="card text-center p-3 shadow-sm"><h6>Total Poultry</h6><h2 class="text-success">{{ total_birds }}</h2></div></div>
-    <div class="col-md-4"><div class="card text-center p-3 shadow-sm"><h6>Total Livestock</h6><h2 class="text-info">{{ total_animals }}</h2></div></div>
-    <div class="col-md-4"><div class="card text-center p-3 shadow-sm"><h6>Month Profit</h6><h2 class="{{ 'text-success' if month_profit >= 0 else 'text-danger' }}">GH₵ {{ "{:,.0f}".format(month_profit) }}</h2></div></div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">All-time Revenue</div><div class="value" style="font-size:1.2rem;">{{ total_revenue|currency }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">All-time Expenses</div><div class="value" style="font-size:1.2rem;">{{ total_expenses|currency }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">All-time Profit</div><div class="value" style="font-size:1.2rem;color:{% if total_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ total_profit|currency }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Total Deaths</div><div class="value" style="font-size:1.2rem;">{{ total_deaths }}</div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-md-4"><div class="stat-card"><div class="label">This Month Revenue</div><div class="value" style="font-size:1.25rem;">{{ month_revenue|currency }}</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="label">This Month Expenses</div><div class="value" style="font-size:1.25rem;">{{ month_expenses|currency }}</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="label">This Month Profit</div><div class="value" style="font-size:1.25rem;color:{% if month_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div></div></div>
+</div>
+<div class="row g-3 mt-2">
+    <div class="col-md-6"><div class="stat-card"><div class="label">Live Birds</div><div class="value">{{ total_birds }}</div></div></div>
+    <div class="col-md-6"><div class="stat-card"><div class="label">Livestock</div><div class="value">{{ total_animals }}</div></div></div>
 </div>
 {% endblock %}

@@ -1,55 +1,17 @@
 {% extends "base.html" %}
-{% block title %}Daily Egg Collection - K&G Farms{% endblock %}
+{% block title %}Egg Collection – K&G Farms{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-7">
-        <div class="card shadow border-warning">
-            <div class="card-header bg-warning text-white">
-                <h4 class="mb-0"><i class="bi bi-basket-fill"></i> Log Today's Egg Collection</h4>
-                <small class="opacity-75">Quick entry for daily collection</small>
-            </div>
-            <div class="card-body">
-                <form method="POST">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label class="form-label">Egg Type</label>
-                            <select name="egg_type" class="form-select">
-                                {% for t in egg_types %}<option>{{ t }}</option>{% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Color</label>
-                            <select name="egg_color" class="form-select">
-                                {% for c in colors %}<option {% if c == 'Brown' %}selected{% endif %}>{{ c }}</option>{% endfor %}
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Full Crates Collected</label>
-                            <input type="number" name="crates_in_stock" class="form-control form-control-lg" min="0" value="0" required>
-                            <small class="text-muted">1 crate = 30 eggs</small>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Loose Eggs (extra)</label>
-                            <input type="number" name="loose_eggs" class="form-control form-control-lg" min="0" value="0">
-                        </div>
-                        <div class="col-12">
-                            <label class="form-label">Source Batch (Optional)</label>
-                            <input type="text" name="source_batch" class="form-control" placeholder="e.g., Layer Batch A">
-                        </div>
-                    </div>
-                    <div class="alert alert-info mt-3">
-                        <i class="bi bi-info-circle-fill"></i>
-                        <div>
-                            <strong>Auto-filled:</strong>
-                            Collection date = today, Expiry = 28 days from today, Grade A, Available
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-warning btn-lg w-100">
-                        <i class="bi bi-check-circle-fill"></i> Log Collection
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="card-modern"><div class="card-header">Daily Egg Collection</div><div class="card-body p-4">
+<form method="post">
+<div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Date</label><input type="date" name="collection_date" class="form-control"></div>
+    <div class="col-md-6"><label class="form-label">Source batch</label><input type="text" name="source_batch" class="form-control" placeholder="House A"></div>
+    <div class="col-md-4"><label class="form-label">Good eggs *</label><input type="number" name="good_eggs" class="form-control" value="0" min="0" required></div>
+    <div class="col-md-4"><label class="form-label">Broken</label><input type="number" name="broken_eggs" class="form-control" value="0" min="0"></div>
+    <div class="col-md-4"><label class="form-label">Soft-shell</label><input type="number" name="soft_shell" class="form-control" value="0" min="0"></div>
+    <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
 </div>
+<div class="mt-4 d-flex gap-2"><button class="btn btn-kg">Save Collection</button><a href="{{ url_for('eggs.collections') }}" class="btn btn-light">Cancel</a></div>
+</form></div></div></div></div>
 {% endblock %}

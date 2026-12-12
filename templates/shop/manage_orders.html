@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Shop Orders – K&G Farms{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-4" style="font-size:1.4rem;">Shop Orders</h2>
+<div class="card-modern">
+<table class="table table-modern mb-0">
+<thead><tr><th>Order #</th><th>Customer</th><th>Phone</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+<tbody>
+{% for o in orders %}
+<tr>
+    <td class="fw-semibold">{{ o.order_number }}</td>
+    <td>{{ o.customer_name }}</td>
+    <td>{{ o.customer_phone }}</td>
+    <td>{{ o.total_amount|currency2 }}</td>
+    <td><span class="badge-soft badge-soft-info">{{ o.status }}</span></td>
+    <td>{{ o.created_at.strftime('%d %b %Y') }}</td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="text-center text-muted py-5">No orders yet</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

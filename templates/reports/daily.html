@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Daily Report – K&G Farms{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Daily Report</h2>
+    <form method="get" class="d-flex gap-2">
+        <input type="date" name="date" value="{{ selected }}" class="form-control form-control-sm" style="width:auto">
+        <button class="btn btn-kg btn-sm">Go</button>
+    </form>
+</div>
+<p class="text-muted">{{ report_date.strftime('%A, %d %B %Y') }}</p>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Revenue</div><div class="value" style="font-size:1.2rem;">{{ total_revenue|currency }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Expenses</div><div class="value" style="font-size:1.2rem;">{{ total_expenses|currency }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Eggs collected</div><div class="value" style="font-size:1.2rem;">{{ total_eggs }}</div></div></div>
+    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Deaths</div><div class="value" style="font-size:1.2rem;">{{ total_deaths }}</div></div></div>
+</div>
+{% endblock %}

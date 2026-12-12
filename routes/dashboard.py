@@ -1,106 +1,71 @@
 from flask import Blueprint, render_template
-from flask_login import login_required, current_user
-from datetime import date
+from flask_login import login_required
+from datetime import date, timedelta
 from sqlalchemy import func
 from database import db
-from models import (User, Poultry, Livestock, FeedInventory,
-                    FeedLog, Sale, Expense, MortalityLog)
+from models import Poultry, Livestock, EggCollection, Sale, Expense, MortalityLog, FeedInventory, DailyLogbook
 
 dashboard_bp = Blueprint('dashboard', __name__)
 
-
 @dashboard_bp.route('/')
-@dashboard_bp.route('/dashboard')
 @login_required
 def index():
     today = date.today()
-    this_month_start = today.replace(day=1)
+    month_start = today.replace(day=1)
+    week_ago = today - timedelta(days=6)
 
-    total_poultry = db.session.query(func.sum(Poultry.quantity)).scalar() or 0
-    poultry_by_type = db.session.query(
-        Poultry.bird_type, func.sum(Poultry.quantity)
-    ).group_by(Poultry.bird_type).all()
-    available_poultry = db.session.query(func.sum(Poultry.quantity)).filter(
-        Poultry.status == 'Available'
-    ).scalar() or 0
+    total_birds = db.session.query(func.coalesce(func.sum(Poultry.quantity), 0)).scalar()
+    total_livestock = db.session.query(func.coalesce(func.sum(Livestock.quantity), 0)).scalar()
 
-    total_livestock = db.session.query(func.sum(Livestock.quantity)).scalar() or 0
-    livestock_by_type = db.session.query(
-        Livestock.animal_type, func.sum(Livestock.quantity)
-    ).group_by(Livestock.animal_type).all()
-    available_livestock = db.session.query(func.sum(Livestock.quantity)).filter(
-        Livestock.status == 'Available'
-    ).scalar() or 0
-    goats_count = db.session.query(func.sum(Livestock.quantity)).filter(
-        Livestock.animal_type.ilike('%goat%')
-    ).scalar() or 0
-    sheep_count = db.session.query(func.sum(Livestock.quantity)).filter(
-        Livestock.animal_type.ilike('%sheep%') |
-        Livestock.animal_type.ilike('%ram%') |
-        Livestock.animal_type.ilike('%ewe%') |
-        Livestock.animal_type.ilike('%lamb%')
-    ).scalar() or 0
+    month_eggs = db.session.query(func.coalesce(func.sum(EggCollection.good_eggs), 0)).filter(
+        EggCollection.collection_date >= month_start).scalar()
 
-    total_feed_items = FeedInventory.query.count()
-    low_stock_feeds = FeedInventory.query.filter(
-        FeedInventory.quantity_in_stock <= FeedInventory.reorder_level
-    ).all()
-    total_feed_value = db.session.query(
-        func.sum(FeedInventory.quantity_in_stock * FeedInventory.unit_cost)
-    ).scalar() or 0.0
-    today_feed_given = db.session.query(func.sum(FeedLog.quantity_given)).filter(
-        FeedLog.date_given == today
-    ).scalar() or 0.0
-
-    today_sales = Sale.query.filter(Sale.sale_date == today).all()
-    today_revenue = db.session.query(func.sum(Sale.final_amount)).filter(
-        Sale.sale_date == today
-    ).scalar() or 0.0
-    month_revenue = db.session.query(func.sum(Sale.final_amount)).filter(
-        Sale.sale_date >= this_month_start
-    ).scalar() or 0.0
-    total_sales_count = Sale.query.count()
-
-    today_expenses = db.session.query(func.sum(Expense.amount)).filter(
-        Expense.expense_date == today
-    ).scalar() or 0.0
-    month_expenses = db.session.query(func.sum(Expense.amount)).filter(
-        Expense.expense_date >= this_month_start
-    ).scalar() or 0.0
-
-    today_deaths = db.session.query(func.sum(MortalityLog.quantity_dead)).filter(
-        MortalityLog.date_of_death == today
-    ).scalar() or 0
-    month_deaths = db.session.query(func.sum(MortalityLog.quantity_dead)).filter(
-        MortalityLog.date_of_death >= this_month_start
-    ).scalar() or 0
-
-    today_profit = today_revenue - today_expenses
+    month_revenue = db.session.query(func.coalesce(func.sum(Sale.final_amount), 0)).filter(
+        Sale.sale_date >= month_start).scalar()
+    month_expenses = db.session.query(func.coalesce(func.sum(Expense.amount), 0)).filter(
+        Expense.expense_date >= month_start).scalar()
     month_profit = month_revenue - month_expenses
 
-    recent_sales = Sale.query.order_by(Sale.created_at.desc()).limit(5).all()
-    recent_mortality = MortalityLog.query.order_by(MortalityLog.created_at.desc()).limit(5).all()
-    recent_feed_logs = FeedLog.query.order_by(FeedLog.created_at.desc()).limit(5).all()
+    month_deaths = db.session.query(func.coalesce(func.sum(MortalityLog.quantity_dead), 0)).filter(
+        MortalityLog.date_of_death >= month_start).scalar()
 
-    sick_livestock = Livestock.query.filter(
-        Livestock.health_status.ilike('%sick%') |
-        Livestock.health_status.ilike('%quarantine%')
-    ).all()
+    low_feed = FeedInventory.query.filter(
+        FeedInventory.quantity_in_stock <= FeedInventory.reorder_level).count()
 
-    return render_template('dashboard.html',
-        total_poultry=total_poultry, available_poultry=available_poultry,
-        poultry_by_type=poultry_by_type,
-        total_livestock=total_livestock, available_livestock=available_livestock,
-        livestock_by_type=livestock_by_type,
-        goats_count=goats_count, sheep_count=sheep_count,
-        total_feed_items=total_feed_items, low_stock_feeds=low_stock_feeds,
-        total_feed_value=total_feed_value, today_feed_given=today_feed_given,
-        today_sales=today_sales, today_revenue=today_revenue,
-        month_revenue=month_revenue, total_sales_count=total_sales_count,
-        today_expenses=today_expenses, month_expenses=month_expenses,
-        today_deaths=today_deaths, month_deaths=month_deaths,
-        today_profit=today_profit, month_profit=month_profit,
-        recent_sales=recent_sales, recent_mortality=recent_mortality,
-        recent_feed_logs=recent_feed_logs, sick_livestock=sick_livestock,
-        today=today
-    )
+    # Last 7 days egg collection for chart
+    egg_labels, egg_data = [], []
+    for i in range(6, -1, -1):
+        d = today - timedelta(days=i)
+        total = db.session.query(func.coalesce(func.sum(EggCollection.good_eggs), 0)).filter(
+            EggCollection.collection_date == d).scalar()
+        egg_labels.append(d.strftime('%a'))
+        egg_data.append(int(total))
+
+    # Last 7 days sales
+    sales_labels, sales_data = [], []
+    for i in range(6, -1, -1):
+        d = today - timedelta(days=i)
+        total = db.session.query(func.coalesce(func.sum(Sale.final_amount), 0)).filter(
+            Sale.sale_date == d).scalar()
+        sales_labels.append(d.strftime('%a'))
+        sales_data.append(float(total))
+
+    recent_logs = DailyLogbook.query.order_by(DailyLogbook.log_date.desc()).limit(5).all()
+    recent_sales = Sale.query.order_by(Sale.sale_date.desc()).limit(5).all()
+
+    return render_template('dashboard/index.html',
+        total_birds=total_birds,
+        total_livestock=total_livestock,
+        month_eggs=month_eggs,
+        month_revenue=month_revenue,
+        month_expenses=month_expenses,
+        month_profit=month_profit,
+        month_deaths=month_deaths,
+        low_feed=low_feed,
+        egg_labels=egg_labels,
+        egg_data=egg_data,
+        sales_labels=sales_labels,
+        sales_data=sales_data,
+        recent_logs=recent_logs,
+        recent_sales=recent_sales,
+        today=today)

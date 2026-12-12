@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Feed Stock – K&G Farms{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Feed Inventory</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('feed.add') }}" class="btn btn-kg btn-sm"><i class="bi bi-plus-lg"></i> Add Stock</a>
+        <a href="{{ url_for('feed.log') }}" class="btn btn-kg-outline btn-sm">Log Usage</a>
+    </div>
+</div>
+<div class="card-modern">
+<table class="table table-modern mb-0">
+<thead><tr><th>Feed</th><th>Category</th><th>In stock</th><th>Unit</th><th>Reorder at</th><th>Alert</th></tr></thead>
+<tbody>
+{% for f in items %}
+<tr>
+    <td class="fw-semibold">{{ f.feed_name }}</td>
+    <td>{{ f.feed_category or '—' }}</td>
+    <td>{{ f.quantity_in_stock }}</td>
+    <td>{{ f.unit }}</td>
+    <td>{{ f.reorder_level }}</td>
+    <td>{% if f.quantity_in_stock <= f.reorder_level %}<span class="badge-soft badge-soft-warning">Low</span>{% else %}<span class="badge-soft badge-soft-success">OK</span>{% endif %}</td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="text-center text-muted py-5">No feed stock</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

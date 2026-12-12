@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Add Expense – K&G Farms{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6">
+<div class="card-modern"><div class="card-header">Record Expense</div><div class="card-body p-4">
+<form method="post">
+<div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Category *</label>
+        <select name="category" class="form-select" required>
+            <option>Feed</option><option>Medicine</option><option>Labour</option><option>Transport</option>
+            <option>Utilities</option><option>Equipment</option><option>Repairs</option><option>Other</option>
+        </select></div>
+    <div class="col-md-6"><label class="form-label">Amount (GH₵) *</label><input type="number" step="0.01" name="amount" class="form-control" required></div>
+    <div class="col-12"><label class="form-label">Description *</label><input type="text" name="description" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Payment method</label>
+        <select name="payment_method" class="form-select"><option>Cash</option><option>Mobile Money</option><option>Bank Transfer</option></select></div>
+    <div class="col-md-6"><label class="form-label">Date</label><input type="date" name="expense_date" class="form-control"></div>
+    <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+</div>
+<div class="mt-4 d-flex gap-2"><button class="btn btn-kg">Save</button><a href="{{ url_for('sales.expenses') }}" class="btn btn-light">Cancel</a></div>
+</form></div></div></div></div>
+{% endblock %}
