@@ -126,7 +126,8 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
         feed_name = (entry.feed_type or '').strip()
         if feed_used > 0 and feed_name:
             feed_items = FeedInventory.query.filter(
-                func.lower(FeedInventory.feed_name) == feed_name.lower()
+                func.lower(FeedInventory.feed_name) == feed_name.lower(),
+                FeedInventory.is_active.is_(True),
             ).order_by(FeedInventory.created_at.asc()).all()
             bag_items = [item for item in feed_items if (item.unit or 'bags').strip().lower() in ('bag', 'bags')]
             if not bag_items:

@@ -35,7 +35,7 @@ def index():
         FeedInventory.unit,
         func.coalesce(func.sum(FeedInventory.quantity_in_stock), 0).label('quantity'),
         func.coalesce(func.max(FeedInventory.reorder_level), 0).label('reorder_level'),
-    ).group_by(FeedInventory.feed_name, FeedInventory.unit).order_by(FeedInventory.feed_name).all()
+    ).filter(FeedInventory.is_active.is_(True)).group_by(FeedInventory.feed_name, FeedInventory.unit).order_by(FeedInventory.feed_name).all()
     low_feed = sum(1 for f in feed_summary if f.quantity <= f.reorder_level)
 
     # Last 7 days egg collection for chart

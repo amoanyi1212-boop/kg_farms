@@ -48,8 +48,8 @@
     {% if current_user.role in ['supervisor','admin'] %}<td class="text-end text-nowrap">
         <a href="{{ url_for('feed.edit', item_id=f.id) }}" class="btn btn-sm btn-ghost">Edit</a>
         <form method="post" action="{{ url_for('feed.delete', item_id=f.id) }}" class="d-inline"
-              onsubmit="return confirm('Remove this feed item?');">
-            <button type="submit" class="btn btn-sm btn-ghost text-danger">Delete</button>
+              onsubmit="return confirm('Remove this feed item from active stock? Usage history will be preserved.');">
+            <button type="submit" class="btn btn-sm btn-ghost text-danger">Remove</button>
         </form>
     </td>{% endif %}
 </tr>

@@ -21,14 +21,14 @@ def _parse_date(val, default=None):
 @login_required
 @worker_required
 def inventory():
-    items = FeedInventory.query.order_by(FeedInventory.feed_name).all()
+    items = FeedInventory.query.filter_by(is_active=True).order_by(FeedInventory.feed_name).all()
     from sqlalchemy import func
     stock_summary = db.session.query(
         FeedInventory.feed_name,
         FeedInventory.unit,
         func.coalesce(func.sum(FeedInventory.quantity_in_stock), 0).label('quantity'),
         func.coalesce(func.max(FeedInventory.reorder_level), 0).label('reorder_level'),
-    ).group_by(FeedInventory.feed_name, FeedInventory.unit).order_by(FeedInventory.feed_name).all()
+    ).filter(FeedInventory.is_active.is_(True)).group_by(FeedInventory.feed_name, FeedInventory.unit).order_by(FeedInventory.feed_name).all()
     return render_template('feed/inventory.html', items=items, stock_summary=stock_summary)
 
 
@@ -82,6 +82,12 @@ def edit(item_id):
 def delete(item_id):
     item = FeedInventory.query.get_or_404(item_id)
     name = item.feed_name
+    if FeedLog.query.filter_by(feed_id=item.id).first():
+        item.is_active = False
+        item.quantity_in_stock = 0
+        db.session.commit()
+        flash(f'Feed "{name}" archived. Its usage history was kept.', 'info')
+        return redirect(url_for('feed.inventory'))
     db.session.delete(item)
     db.session.commit()
     flash(f'Feed "{name}" removed.', 'info')
@@ -92,7 +98,7 @@ def delete(item_id):
 @login_required
 @worker_required
 def log():
-    feeds = FeedInventory.query.order_by(FeedInventory.feed_name).all()
+    feeds = FeedInventory.query.filter_by(is_active=True).order_by(FeedInventory.feed_name).all()
     if request.method == 'POST':
         feed_id = int(request.form.get('feed_id'))
         qty = float(request.form.get('quantity_given') or 0)

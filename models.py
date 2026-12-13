@@ -157,6 +157,7 @@ class FeedInventory(db.Model):
     supplier = db.Column(db.String(150))
     date_received = db.Column(db.Date, default=date.today)
     notes = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 

@@ -67,6 +67,7 @@ def _ensure_columns(app):
             ('date_received', 'DATE'),
             ('notes', 'TEXT'),
             ('unit', "VARCHAR(30) DEFAULT 'bags'"),
+            ('is_active', 'BOOLEAN DEFAULT TRUE'),
         ],
         'sales': [
             ('discount', 'FLOAT DEFAULT 0'),
