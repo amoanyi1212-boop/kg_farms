@@ -82,15 +82,10 @@ def edit(item_id):
 def delete(item_id):
     item = FeedInventory.query.get_or_404(item_id)
     name = item.feed_name
-    if FeedLog.query.filter_by(feed_id=item.id).first():
-        item.is_active = False
-        item.quantity_in_stock = 0
-        db.session.commit()
-        flash(f'Feed "{name}" archived. Its usage history was kept.', 'info')
-        return redirect(url_for('feed.inventory'))
-    db.session.delete(item)
+    # Keep feed rows because legacy log tables may reference them by FK.
+    item.is_active = False
     db.session.commit()
-    flash(f'Feed "{name}" removed.', 'info')
+    flash(f'Feed "{name}" archived from active stock. Its balance and usage history were kept.', 'info')
     return redirect(url_for('feed.inventory'))
 
 
