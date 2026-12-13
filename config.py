@@ -5,7 +5,7 @@ class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'kg-farms-change-this-in-production-2026')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
-    WTF_CSRF_ENABLED = False  # plain HTML forms; enable if switching to FlaskForm
+    WTF_CSRF_ENABLED = True
 
 class DevelopmentConfig(Config):
     DEBUG = True

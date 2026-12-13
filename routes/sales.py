@@ -4,6 +4,7 @@ from database import db
 from models import Sale, Expense
 from utils.permissions import supervisor_required
 from datetime import datetime, date
+import math
 
 sales_bp = Blueprint('sales', __name__, url_prefix='/sales')
 
@@ -11,6 +12,29 @@ sales_bp = Blueprint('sales', __name__, url_prefix='/sales')
 def _parse_date(val, default=None):
     if not val:
         return default
+
+
+def _number(field, default=0.0):
+    raw = request.form.get(field, '')
+    try:
+        value = float(raw) if raw.strip() else default
+        if not math.isfinite(value):
+            raise ValueError
+        return value
+    except (TypeError, ValueError):
+        raise ValueError(f'Enter a valid number for {field.replace("_", " ")}.')
+
+
+def _sale_values():
+    qty, price, discount = (_number('quantity'), _number('unit_price'), _number('discount'))
+    if qty <= 0 or price < 0 or discount < 0 or discount > qty * price:
+        raise ValueError('Quantity must be positive, and price/discount must be valid. Discount cannot exceed the sale total.')
+    sale_type = request.form.get('sale_type')
+    description = (request.form.get('item_description') or '').strip()
+    if sale_type not in ('eggs', 'poultry', 'livestock', 'other') or not description:
+        raise ValueError('Choose a valid sale type and enter an item description.')
+    total = qty * price
+    return qty, price, discount, total, sale_type, description
     try:
         return datetime.strptime(val, '%Y-%m-%d').date()
     except ValueError:
@@ -30,14 +54,15 @@ def history():
 @supervisor_required
 def add():
     if request.method == 'POST':
-        qty = float(request.form.get('quantity') or 0)
-        price = float(request.form.get('unit_price') or 0)
-        discount = float(request.form.get('discount') or 0)
-        total = qty * price
+        try:
+            qty, price, discount, total, sale_type, description = _sale_values()
+        except ValueError as exc:
+            flash(str(exc), 'danger')
+            return redirect(url_for('sales.add'))
         final = total - discount
         s = Sale(
-            sale_type=request.form.get('sale_type'),
-            item_description=request.form.get('item_description'),
+            sale_type=sale_type,
+            item_description=description,
             quantity=qty,
             unit_price=price,
             total_amount=total,
@@ -62,13 +87,17 @@ def add():
 @supervisor_required
 def edit(item_id):
     item = Sale.query.get_or_404(item_id)
+    if item.source_log_id:
+        flash('This sale comes from a daily log. Edit the daily log to keep records synchronized.', 'warning')
+        return redirect(url_for('logbook.edit', entry_id=item.source_log_id))
     if request.method == 'POST':
-        qty = float(request.form.get('quantity') or 0)
-        price = float(request.form.get('unit_price') or 0)
-        discount = float(request.form.get('discount') or 0)
-        total = qty * price
-        item.sale_type = request.form.get('sale_type')
-        item.item_description = request.form.get('item_description')
+        try:
+            qty, price, discount, total, sale_type, description = _sale_values()
+        except ValueError as exc:
+            flash(str(exc), 'danger')
+            return redirect(url_for('sales.edit', item_id=item.id))
+        item.sale_type = sale_type
+        item.item_description = description
         item.quantity = qty
         item.unit_price = price
         item.total_amount = total
@@ -91,6 +120,9 @@ def edit(item_id):
 @supervisor_required
 def delete(item_id):
     item = Sale.query.get_or_404(item_id)
+    if item.source_log_id:
+        flash('This sale is linked to a daily log. Remove or change it in the daily log.', 'warning')
+        return redirect(url_for('logbook.edit', entry_id=item.source_log_id))
     db.session.delete(item)
     db.session.commit()
     flash('Sale deleted.', 'info')
@@ -110,10 +142,20 @@ def expenses():
 @supervisor_required
 def add_expense():
     if request.method == 'POST':
+        try:
+            amount = _number('amount')
+        except ValueError as exc:
+            flash(str(exc), 'danger')
+            return redirect(url_for('sales.add_expense'))
+        category = (request.form.get('category') or '').strip()
+        description = (request.form.get('description') or '').strip()
+        if amount <= 0 or not category or not description:
+            flash('Enter a category, description, and amount greater than zero.', 'danger')
+            return redirect(url_for('sales.add_expense'))
         e = Expense(
-            category=request.form.get('category'),
-            description=request.form.get('description'),
-            amount=float(request.form.get('amount') or 0),
+            category=category,
+            description=description,
+            amount=amount,
             payment_method=request.form.get('payment_method') or 'Cash',
             expense_date=_parse_date(request.form.get('expense_date'), date.today()),
             notes=request.form.get('notes') or None,
@@ -131,10 +173,23 @@ def add_expense():
 @supervisor_required
 def edit_expense(item_id):
     item = Expense.query.get_or_404(item_id)
+    if item.source_log_id:
+        flash('This expense comes from a daily log. Edit the daily log to keep records synchronized.', 'warning')
+        return redirect(url_for('logbook.edit', entry_id=item.source_log_id))
     if request.method == 'POST':
-        item.category = request.form.get('category')
-        item.description = request.form.get('description')
-        item.amount = float(request.form.get('amount') or 0)
+        try:
+            amount = _number('amount')
+        except ValueError as exc:
+            flash(str(exc), 'danger')
+            return redirect(url_for('sales.edit_expense', item_id=item.id))
+        category = (request.form.get('category') or '').strip()
+        description = (request.form.get('description') or '').strip()
+        if amount <= 0 or not category or not description:
+            flash('Enter a category, description, and amount greater than zero.', 'danger')
+            return redirect(url_for('sales.edit_expense', item_id=item.id))
+        item.category = category
+        item.description = description
+        item.amount = amount
         item.payment_method = request.form.get('payment_method') or 'Cash'
         item.expense_date = _parse_date(request.form.get('expense_date'), item.expense_date)
         item.notes = request.form.get('notes') or None
@@ -149,6 +204,9 @@ def edit_expense(item_id):
 @supervisor_required
 def delete_expense(item_id):
     item = Expense.query.get_or_404(item_id)
+    if item.source_log_id:
+        flash('This expense is linked to a daily log. Change or remove it in the daily log.', 'warning')
+        return redirect(url_for('logbook.edit', entry_id=item.source_log_id))
     db.session.delete(item)
     db.session.commit()
     flash('Expense deleted.', 'info')

@@ -91,11 +91,19 @@ def delete_stock(item_id):
 @worker_required
 def collect():
     if request.method == 'POST':
+        try:
+            counts = [int(request.form.get(name) or 0) for name in ('good_eggs', 'broken_eggs', 'soft_shell')]
+        except (TypeError, ValueError):
+            flash('Enter whole egg counts.', 'danger')
+            return redirect(url_for('eggs.collect'))
+        if any(value < 0 for value in counts):
+            flash('Egg counts cannot be negative.', 'danger')
+            return redirect(url_for('eggs.collect'))
         c = EggCollection(
             collection_date=_parse_date(request.form.get('collection_date'), date.today()),
-            good_eggs=int(request.form.get('good_eggs') or 0),
-            broken_eggs=int(request.form.get('broken_eggs') or 0),
-            soft_shell=int(request.form.get('soft_shell') or 0),
+            good_eggs=counts[0],
+            broken_eggs=counts[1],
+            soft_shell=counts[2],
             source_batch=request.form.get('source_batch') or None,
             notes=request.form.get('notes') or None,
             collected_by=current_user.id

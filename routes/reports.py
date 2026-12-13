@@ -18,6 +18,9 @@ def summary():
     total_expenses = db.session.query(func.coalesce(func.sum(Expense.amount), 0)).scalar()
     month_revenue = db.session.query(func.coalesce(func.sum(Sale.final_amount), 0)).filter(Sale.sale_date >= month_start).scalar()
     month_expenses = db.session.query(func.coalesce(func.sum(Expense.amount), 0)).filter(Expense.expense_date >= month_start).scalar()
+    month_crates_sold = db.session.query(func.coalesce(func.sum(Sale.quantity), 0)).filter(
+        Sale.sale_type == 'eggs', Sale.sale_date >= month_start, Sale.sale_date <= today
+    ).scalar() or 0
     total_birds = db.session.query(func.coalesce(func.sum(Poultry.quantity), 0)).scalar()
     total_animals = db.session.query(func.coalesce(func.sum(Livestock.quantity), 0)).scalar()
     total_deaths = db.session.query(func.coalesce(func.sum(MortalityLog.quantity_dead), 0)).scalar()
@@ -26,6 +29,7 @@ def summary():
         total_profit=total_revenue - total_expenses,
         month_revenue=month_revenue, month_expenses=month_expenses,
         month_profit=month_revenue - month_expenses,
+        month_crates_sold=month_crates_sold,
         total_birds=total_birds, total_animals=total_animals,
         total_deaths=total_deaths, today=today)
 

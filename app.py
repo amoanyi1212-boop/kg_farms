@@ -4,8 +4,11 @@ Poultry & Livestock | Ghana | GH₵
 """
 import os
 from flask import Flask
+from flask_wtf.csrf import CSRFProtect, CSRFError
 from config import config
 from database import init_db
+
+csrf = CSRFProtect()
 
 
 def create_app(config_name=None):
@@ -14,6 +17,8 @@ def create_app(config_name=None):
 
     app = Flask(__name__)
     app.config.from_object(config.get(config_name, config['default']))
+
+    csrf.init_app(app)
 
     init_db(app)
 
@@ -38,6 +43,11 @@ def create_app(config_name=None):
     app.register_blueprint(reports_bp)
     app.register_blueprint(shop_bp)
     app.register_blueprint(admin_bp)
+
+    @app.errorhandler(CSRFError)
+    def handle_csrf_error(error):
+        from flask import render_template
+        return render_template('errors/csrf.html'), 400
 
     @app.template_filter('currency')
     def currency_filter(value):

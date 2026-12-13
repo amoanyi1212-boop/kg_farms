@@ -40,22 +40,29 @@
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-md-4">
+    <div class="col-6 col-md-3">
         <div class="stat-card">
             <div class="label">This Month Revenue</div>
             <div class="value" style="font-size:1.3rem;">{{ month_revenue|currency }}</div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-6 col-md-3">
         <div class="stat-card">
             <div class="label">This Month Expenses</div>
             <div class="value" style="font-size:1.3rem;">{{ month_expenses|currency }}</div>
         </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-6 col-md-3">
         <div class="stat-card">
             <div class="label">This Month Profit</div>
             <div class="value" style="font-size:1.3rem;color:{% if month_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="label">Egg Crates Sold This Month</div>
+            <div class="value" style="font-size:1.3rem;">{{ '{:g}'.format(month_crates_sold) }}</div>
+            <div class="form-hint">Egg sales · 30 eggs per crate</div>
         </div>
     </div>
 </div>

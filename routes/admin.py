@@ -20,6 +20,12 @@ def add_user():
     if request.method == 'POST':
         username = (request.form.get('username') or '').strip()
         email = (request.form.get('email') or '').strip()
+        password = request.form.get('password') or ''
+        full_name = (request.form.get('full_name') or '').strip()
+        role = request.form.get('role')
+        if not username or not email or not password or not full_name or role not in ('security', 'worker', 'supervisor', 'admin'):
+            flash('Enter a name, username, email, password, and valid role.', 'danger')
+            return redirect(url_for('admin.add_user'))
         if User.query.filter_by(username=username).first():
             flash('Username already exists.', 'danger')
             return redirect(url_for('admin.add_user'))
@@ -29,12 +35,12 @@ def add_user():
         u = User(
             username=username,
             email=email,
-            full_name=request.form.get('full_name'),
+            full_name=full_name,
             phone=request.form.get('phone'),
-            role=request.form.get('role') if request.form.get('role') in ('security', 'worker', 'supervisor', 'admin') else 'worker',
+            role=role,
             is_active=True
         )
-        u.set_password(request.form.get('password') or 'changeme')
+        u.set_password(password)
         db.session.add(u)
         db.session.commit()
         flash('User created.', 'success')
@@ -56,8 +62,9 @@ def edit_user(user_id):
             flash('Email already exists.', 'danger')
             return redirect(url_for('admin.edit_user', user_id=user.id))
         role = request.form.get('role')
-        if role not in ('security', 'worker', 'supervisor', 'admin'):
-            flash('Choose a valid role.', 'danger')
+        full_name = (request.form.get('full_name') or '').strip()
+        if not username or not email or not full_name or role not in ('security', 'worker', 'supervisor', 'admin'):
+            flash('Enter a name, username, email, and valid role.', 'danger')
             return redirect(url_for('admin.edit_user', user_id=user.id))
         active = request.form.get('is_active') == '1'
         if user.id == current_user.id and (not active or role != 'admin'):
@@ -68,7 +75,7 @@ def edit_user(user_id):
             return redirect(url_for('admin.edit_user', user_id=user.id))
         user.username = username
         user.email = email
-        user.full_name = (request.form.get('full_name') or '').strip()
+        user.full_name = full_name
         user.phone = (request.form.get('phone') or '').strip() or None
         user.role = role
         user.is_active = active

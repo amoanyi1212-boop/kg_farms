@@ -95,8 +95,19 @@ def delete(item_id):
 def log():
     feeds = FeedInventory.query.filter_by(is_active=True).order_by(FeedInventory.feed_name).all()
     if request.method == 'POST':
-        feed_id = int(request.form.get('feed_id'))
-        qty = float(request.form.get('quantity_given') or 0)
+        try:
+            feed_id = int(request.form.get('feed_id'))
+            qty = float(request.form.get('quantity_given') or 0)
+        except (TypeError, ValueError):
+            flash('Choose a feed item and enter a valid amount.', 'danger')
+            return redirect(url_for('feed.log'))
+        if qty <= 0:
+            flash('Feed usage must be greater than zero.', 'danger')
+            return redirect(url_for('feed.log'))
+        feed = FeedInventory.query.filter_by(id=feed_id, is_active=True).first()
+        if not feed:
+            flash('That feed item is no longer active. Refresh and choose another item.', 'danger')
+            return redirect(url_for('feed.log'))
         fl = FeedLog(
             feed_id=feed_id,
             quantity_given=qty,
@@ -106,13 +117,11 @@ def log():
             notes=request.form.get('notes') or None,
             fed_by=current_user.id
         )
-        feed = FeedInventory.query.get(feed_id)
-        if feed:
-            feed.quantity_in_stock = (feed.quantity_in_stock or 0) - qty
+        feed.quantity_in_stock = (feed.quantity_in_stock or 0) - qty
         db.session.add(fl)
         db.session.commit()
         flash('Feed usage logged and stock reduced.', 'success')
-        if feed and feed.quantity_in_stock < 0:
+        if feed.quantity_in_stock < 0:
             flash(f'{feed.feed_name} is short by {abs(feed.quantity_in_stock):g} {feed.unit}. Restock or correct the inventory balance.', 'warning')
         return redirect(url_for('feed.log_list'))
     return render_template('feed/log_form.html', feeds=feeds)
