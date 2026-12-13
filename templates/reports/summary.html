@@ -1,23 +1,77 @@
 {% extends "base.html" %}
 {% block title %}Reports – K&G Farms{% endblock %}
+{% block page_title %}Reports{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Reports Summary</h2>
-    <a href="{{ url_for('reports.daily') }}" class="btn btn-primary-ui-outline btn-sm">Daily Report</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="page-title">Reports Summary 📊</h1>
+        <p class="page-sub mb-0">All-time and this month at a glance</p>
+    </div>
+    <a href="{{ url_for('reports.daily') }}" class="btn btn-primary-ui-outline btn-sm">
+        <i class="bi bi-calendar-day"></i> Daily Report
+    </a>
 </div>
+
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">All-time Revenue</div><div class="value" style="font-size:1.2rem;">{{ total_revenue|currency }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">All-time Expenses</div><div class="value" style="font-size:1.2rem;">{{ total_expenses|currency }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">All-time Profit</div><div class="value" style="font-size:1.2rem;color:{% if total_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ total_profit|currency }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Total Deaths</div><div class="value" style="font-size:1.2rem;">{{ total_deaths }}</div></div></div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="label">All-time Revenue</div>
+            <div class="value" style="font-size:1.25rem;">{{ total_revenue|currency }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="label">All-time Expenses</div>
+            <div class="value" style="font-size:1.25rem;">{{ total_expenses|currency }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="label">All-time Profit</div>
+            <div class="value" style="font-size:1.25rem;color:{% if total_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ total_profit|currency }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="label">Total Deaths</div>
+            <div class="value" style="font-size:1.25rem;">{{ total_deaths }}</div>
+        </div>
+    </div>
 </div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="label">This Month Revenue</div>
+            <div class="value" style="font-size:1.3rem;">{{ month_revenue|currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="label">This Month Expenses</div>
+            <div class="value" style="font-size:1.3rem;">{{ month_expenses|currency }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="label">This Month Profit</div>
+            <div class="value" style="font-size:1.3rem;color:{% if month_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div>
+        </div>
+    </div>
+</div>
+
 <div class="row g-3">
-    <div class="col-md-4"><div class="stat-card"><div class="label">This Month Revenue</div><div class="value" style="font-size:1.25rem;">{{ month_revenue|currency }}</div></div></div>
-    <div class="col-md-4"><div class="stat-card"><div class="label">This Month Expenses</div><div class="value" style="font-size:1.25rem;">{{ month_expenses|currency }}</div></div></div>
-    <div class="col-md-4"><div class="stat-card"><div class="label">This Month Profit</div><div class="value" style="font-size:1.25rem;color:{% if month_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div></div></div>
-</div>
-<div class="row g-3 mt-2">
-    <div class="col-md-6"><div class="stat-card"><div class="label">Live Birds</div><div class="value">{{ total_birds }}</div></div></div>
-    <div class="col-md-6"><div class="stat-card"><div class="label">Livestock</div><div class="value">{{ total_animals }}</div></div></div>
+    <div class="col-6 col-md-6">
+        <div class="stat-card">
+            <div class="label">Live Birds 🐔</div>
+            <div class="value">{{ total_birds }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-6">
+        <div class="stat-card">
+            <div class="label">Livestock 🐄</div>
+            <div class="value">{{ total_animals }}</div>
+        </div>
+    </div>
 </div>
 {% endblock %}
