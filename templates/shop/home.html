@@ -1,42 +1,20 @@
 {% extends "shop/base_shop.html" %}
 {% block title %}K&G Farms – Fresh from the Farm{% endblock %}
 {% block content %}
-<section class="hero text-center">
-    <div class="container">
-        <h1 class="display-5 fw-bold mb-3">Fresh Eggs & Quality Livestock</h1>
-        <p class="lead mb-4 opacity-90">Farm-fresh products delivered with care · Ghana</p>
-        <div class="d-flex justify-content-center gap-3 flex-wrap">
-            <a href="{{ url_for('shop.eggs') }}" class="btn btn-light btn-lg rounded-pill px-4 fw-semibold">Shop Eggs</a>
-            <a href="{{ url_for('shop.order') }}" class="btn btn-outline-light btn-lg rounded-pill px-4">Place Order</a>
-        </div>
+<section class="container-fluid px-0">
+    <div class="container company-banner-wrap">
+        <img class="company-banner" src="{{ url_for('static', filename='images/company-banner.jpg') }}" alt="K&G Farms company banner: Ghana’s premium poultry and livestock, poultry layers, fresh eggs daily, Ajumako Kwanyako, and nationwide delivery">
+    </div>
+    <div class="banner-actions">
+        <div><h1>Fresh from K&amp;G Farms</h1><p>Farm-fresh eggs, poultry and livestock from Ajumako Kwanyako.</p></div>
+        <div class="d-flex gap-2 flex-wrap"><a href="{{ url_for('shop.eggs') }}" class="btn btn-shop px-4">Shop Eggs</a><a href="{{ url_for('shop.order') }}" class="btn btn-outline-success rounded-pill px-4">Place an Order</a></div>
     </div>
 </section>
 <div class="container py-5">
     <div class="row g-4 text-center">
-        <div class="col-md-4">
-            <div class="product-card p-4 h-100">
-                <div style="font-size:2.5rem;">🥚</div>
-                <h5 class="fw-bold mt-2">Fresh Eggs</h5>
-                <p class="text-muted small">Grade A eggs collected daily from our healthy layers.</p>
-                <a href="{{ url_for('shop.eggs') }}" class="btn btn-shop btn-sm">View Eggs</a>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="product-card p-4 h-100">
-                <div style="font-size:2.5rem;">🐔</div>
-                <h5 class="fw-bold mt-2">Poultry</h5>
-                <p class="text-muted small">Layers, broilers and more — healthy stock available.</p>
-                <a href="{{ url_for('shop.poultry') }}" class="btn btn-shop btn-sm">View Poultry</a>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="product-card p-4 h-100">
-                <div style="font-size:2.5rem;">🐐</div>
-                <h5 class="fw-bold mt-2">Livestock</h5>
-                <p class="text-muted small">Goats, sheep and other quality livestock.</p>
-                <a href="{{ url_for('shop.livestock') }}" class="btn btn-shop btn-sm">View Livestock</a>
-            </div>
-        </div>
+        <div class="col-md-4"><div class="product-card p-4 h-100"><div style="font-size:2.5rem;color:#b4931b">🥚</div><h5 class="fw-bold mt-2">Fresh Eggs</h5><p class="text-muted small">Quality eggs collected daily from our healthy layers.</p><a href="{{ url_for('shop.eggs') }}" class="btn btn-shop btn-sm px-3">View Eggs</a></div></div>
+        <div class="col-md-4"><div class="product-card p-4 h-100"><div style="font-size:2.5rem;">🐔</div><h5 class="fw-bold mt-2">Poultry</h5><p class="text-muted small">Layers, broilers and more, raised with care.</p><a href="{{ url_for('shop.poultry') }}" class="btn btn-shop btn-sm px-3">View Poultry</a></div></div>
+        <div class="col-md-4"><div class="product-card p-4 h-100"><div style="font-size:2.5rem;">🐐</div><h5 class="fw-bold mt-2">Livestock</h5><p class="text-muted small">Goats, sheep and other quality livestock.</p><a href="{{ url_for('shop.livestock') }}" class="btn btn-shop btn-sm px-3">View Livestock</a></div></div>
     </div>
 </div>
 {% endblock %}

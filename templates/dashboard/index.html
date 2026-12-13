@@ -3,12 +3,12 @@
 {% block page_title %}Dashboard{% endblock %}
 {% block extra_css %}
 <style>
-    .dashboard-hero { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 26px; margin-bottom:22px; background:#fff; border:1px solid #e9edf3; border-radius:22px; box-shadow:0 5px 18px rgba(25,48,78,.07); }
+    .dashboard-hero { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:22px 26px; margin-bottom:22px; background:#fff; border:1px solid #e9eadf; border-top:3px solid #e7b72f; border-radius:22px; box-shadow:0 5px 18px rgba(25,48,78,.07); }
     .dashboard-hero h1 { margin:0; color:#142d4d; font-size:1.55rem; font-weight:850; letter-spacing:-.03em; }
     .dashboard-hero p { margin:5px 0 0; color:#718198; font-size:.9rem; }
     .hero-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
     .online-chip { display:flex; align-items:center; gap:9px; padding:7px 13px 7px 7px; border:1px solid #e9edf3; border-radius:999px; color:#314963; font-size:.8rem; font-weight:800; box-shadow:0 3px 12px rgba(25,48,78,.05); }
-    .online-chip .account-avatar { background:#e8f1ff; color:#1764c0; width:34px; height:34px; }
+    .online-chip .account-avatar { background:#e8f4e8; color:#176b35; width:34px; height:34px; }
     .online-chip small { display:block; margin-top:3px; color:#7a8ba0; font-size:.68rem; font-weight:600; }
     .kpi { display:flex; align-items:center; gap:14px; min-height:106px; }
     .kpi-icon { flex:0 0 46px; width:46px; height:46px; border-radius:50%; box-shadow:none; }
@@ -28,15 +28,15 @@
 </section>
 
 <div class="row g-3 mb-3">
-    {% if current_user.role != 'security' %}<div class="col-6 col-xl-3"><div class="kpi"><span class="kpi-icon" style="background:#e8f1ff;color:#1764c0"><i class="bi bi-egg-fried"></i></span><div><div class="kpi-label">Live birds</div><div class="kpi-value">{{ "{:,}".format(total_birds) }}</div></div></div></div>{% endif %}
+    {% if current_user.role != 'security' %}<div class="col-6 col-xl-3"><div class="kpi"><span class="kpi-icon" style="background:#e8f4e8;color:#176b35"><i class="bi bi-egg-fried"></i></span><div><div class="kpi-label">Live birds</div><div class="kpi-value">{{ "{:,}".format(total_birds) }}</div></div></div></div>{% endif %}
     <div class="col-6 col-xl-3"><div class="kpi"><span class="kpi-icon" style="background:#fff3d2;color:#d18b00"><i class="bi bi-egg"></i></span><div><div class="kpi-label">Eggs collected · month</div><div class="kpi-value">{{ "{:,}".format(month_eggs) }}</div></div></div></div>
-    {% if current_user.role in ['supervisor','admin'] %}<div class="col-6 col-xl-3"><div class="kpi"><span class="kpi-icon" style="background:#e5f7ef;color:#16865a"><i class="bi bi-cash-stack"></i></span><div><div class="kpi-label">Revenue · month</div><div class="kpi-value" style="font-size:1.3rem">{{ month_revenue|currency }}</div></div></div></div><div class="col-6 col-xl-3"><div class="kpi"><span class="kpi-icon" style="background:#f0ebff;color:#7651c9"><i class="bi bi-graph-up-arrow"></i></span><div><div class="kpi-label">Profit · month</div><div class="kpi-value" style="font-size:1.3rem;color:{% if month_profit >= 0 %}#16865a{% else %}#dc3545{% endif %}">{{ month_profit|currency }}</div></div></div></div>{% endif %}
+    {% if current_user.role in ['supervisor','admin'] %}<div class="col-6 col-xl-3"><div class="kpi"><span class="kpi-icon" style="background:#e8f4e8;color:#176b35"><i class="bi bi-cash-stack"></i></span><div><div class="kpi-label">Revenue · month</div><div class="kpi-value" style="font-size:1.3rem">{{ month_revenue|currency }}</div></div></div></div><div class="col-6 col-xl-3"><div class="kpi"><span class="kpi-icon" style="background:#fff4d6;color:#a67b00"><i class="bi bi-graph-up-arrow"></i></span><div><div class="kpi-label">Profit · month</div><div class="kpi-value" style="font-size:1.3rem;color:{% if month_profit >= 0 %}#176b35{% else %}#dc3545{% endif %}">{{ month_profit|currency }}</div></div></div></div>{% endif %}
 </div>
 
 {% if low_feed or egg_stock.shortfall_eggs %}<div class="dashboard-alert"><i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Stock alert:</strong> {% if low_feed %}{{ low_feed }} feed item group(s) are at or below reorder level.{% endif %}{% if low_feed and egg_stock.shortfall_eggs %} · {% endif %}{% if egg_stock.shortfall_eggs %}Recorded egg sales exceed calculated egg stock by {{ egg_stock.shortfall_eggs }}.{% endif %} {% if current_user.role != 'security' %}<a href="{{ url_for('feed.inventory') }}">Review feed stock</a>{% endif %}</div>{% endif %}
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-3"><div class="kpi"><span class="kpi-icon" style="background:#e8f1ff;color:#1764c0"><i class="bi bi-box2-heart"></i></span><div><div class="kpi-label">Eggs available</div><div class="kpi-value">{{ '{:,}'.format(egg_stock.available_eggs) }}</div><div class="small text-muted">{{ egg_stock.available_crates }} crates · {{ egg_stock.loose_eggs }} loose</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="kpi"><span class="kpi-icon" style="background:#e8f4e8;color:#176b35"><i class="bi bi-box2-heart"></i></span><div><div class="kpi-label">Eggs available</div><div class="kpi-value">{{ '{:,}'.format(egg_stock.available_eggs) }}</div><div class="small text-muted">{{ egg_stock.available_crates }} crates · {{ egg_stock.loose_eggs }} loose</div></div></div></div>
     <div class="col-6 col-lg-3"><div class="kpi"><span class="kpi-icon" style="background:#fff3d2;color:#d18b00"><i class="bi bi-exclamation-octagon"></i></span><div><div class="kpi-label">Deaths · month</div><div class="kpi-value text-danger">{{ month_deaths }}</div></div></div></div>
     {% if current_user.role in ['supervisor','admin'] %}<div class="col-6 col-lg-3"><div class="kpi"><span class="kpi-icon" style="background:#ffe8e8;color:#d93445"><i class="bi bi-receipt"></i></span><div><div class="kpi-label">Expenses · month</div><div class="kpi-value" style="font-size:1.3rem">{{ month_expenses|currency }}</div></div></div></div><div class="col-6 col-lg-3"><div class="kpi"><span class="kpi-icon" style="background:#e3f8fb;color:#14899a"><i class="bi bi-heart-pulse"></i></span><div><div class="kpi-label">Livestock</div><div class="kpi-value">{{ total_livestock }}</div></div></div></div>{% endif %}
 </div>
@@ -58,7 +58,7 @@
 {% endblock %}
 {% block extra_js %}
 <script>
-new Chart(document.getElementById('eggChart'), {type:'bar',data:{labels:{{ egg_labels|tojson }},datasets:[{data:{{ egg_data|tojson }},backgroundColor:'rgba(23,100,192,.75)',borderRadius:7,borderSkipped:false}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#edf1f6'}},x:{grid:{display:false}}}}});
-{% if current_user.role in ['supervisor','admin'] %}new Chart(document.getElementById('salesChart'), {type:'line',data:{labels:{{ sales_labels|tojson }},datasets:[{data:{{ sales_data|tojson }},borderColor:'#1764c0',backgroundColor:'rgba(23,100,192,.1)',fill:true,tension:.35,pointRadius:3,pointBackgroundColor:'#1764c0'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#edf1f6'}},x:{grid:{display:false}}}}});{% endif %}
+new Chart(document.getElementById('eggChart'), {type:'bar',data:{labels:{{ egg_labels|tojson }},datasets:[{data:{{ egg_data|tojson }},backgroundColor:'rgba(23,107,53,.78)',borderRadius:7,borderSkipped:false}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#edf1f6'}},x:{grid:{display:false}}}}});
+{% if current_user.role in ['supervisor','admin'] %}new Chart(document.getElementById('salesChart'), {type:'line',data:{labels:{{ sales_labels|tojson }},datasets:[{data:{{ sales_data|tojson }},borderColor:'#176b35',backgroundColor:'rgba(23,107,53,.1)',fill:true,tension:.35,pointRadius:3,pointBackgroundColor:'#176b35'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#edf1f6'}},x:{grid:{display:false}}}}});{% endif %}
 </script>
 {% endblock %}

@@ -10,16 +10,16 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         :root {
-            --primary: #0d9488;
-            --primary-hover: #0f766e;
-            --primary-soft: #ccfbf1;
-            --primary-ring: rgba(13, 148, 136, 0.22);
-            --sun: #fbbf24;
-            --sun-soft: #fef3c7;
-            --ink: #1e293b;
-            --muted: #64748b;
-            --line: #e2e8f0;
-            --bg: #fefce8;
+            --primary: #176b35;
+            --primary-hover: #105328;
+            --primary-soft: #e8f4e8;
+            --primary-ring: rgba(23, 107, 53, 0.16);
+            --sun: #e7b72f;
+            --sun-soft: #fff4d6;
+            --ink: #203529;
+            --muted: #68786b;
+            --line: #e8eadf;
+            --bg: #f7f7ef;
             --card: #ffffff;
             --sidebar-w: 260px;
             --radius: 18px;
@@ -409,35 +409,35 @@
 
         /* Clean blue farm dashboard refresh */
         :root {
-            --primary: #1764c0; --primary-hover: #0e4fa3; --primary-soft: #e8f1ff;
-            --primary-ring: rgba(23,100,192,.16); --sun: #f7b928; --sun-soft: #fff4d6;
-            --ink: #132a4a; --muted: #64748b; --line: #e6ebf2; --bg: #f3f6fa;
+            --primary: #176b35; --primary-hover: #105328; --primary-soft: #e8f4e8;
+            --primary-ring: rgba(23,107,53,.16); --sun: #e7b72f; --sun-soft: #fff4d6;
+            --ink: #203529; --muted: #68786b; --line: #e8eadf; --bg: #f7f7ef;
             --card: #fff; --radius: 20px; --radius-sm: 12px;
             --shadow: 0 5px 18px rgba(25,48,78,.07); --shadow-hover: 0 10px 26px rgba(25,48,78,.11);
         }
-        body { font-family: Inter, system-ui, sans-serif; background: #f3f6fa; background-image: none; color: var(--ink); }
+        body { font-family: Inter, system-ui, sans-serif; background: #f7f7ef; background-image: none; color: var(--ink); }
         .shell { margin: 0; min-height: 100vh; }
         .topbar {
             position: sticky; top: 10px; z-index: 1040; min-height: 68px; height: auto;
             margin: 10px 16px 0; padding: 8px 14px; gap: 16px; flex-wrap: nowrap;
-            border: 1px solid rgba(255,255,255,.22); border-radius: 28px;
-            background: linear-gradient(105deg,#1456ad,#1970d5); color: #fff;
-            box-shadow: 0 10px 24px rgba(24,83,157,.22); backdrop-filter: blur(16px);
+            border: 1px solid rgba(231,183,47,.72); border-radius: 28px;
+            background: linear-gradient(105deg,#0d5227,#176b35 68%,#207a3d); color: #fff;
+            box-shadow: 0 10px 24px rgba(18,73,35,.2); backdrop-filter: blur(16px);
         }
         .top-brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; flex:0 0 auto; }
-        .top-brand-mark { width:44px; height:44px; display:grid; place-items:center; border-radius:14px; background:#fff; color:#175db8; font-size:1.35rem; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+        .top-brand-mark { width:44px; height:44px; display:grid; place-items:center; border:2px solid #e7b72f; border-radius:14px; background:#fff9df; color:#176b35; font-size:1.35rem; box-shadow:0 3px 10px rgba(0,0,0,.12); }
         .top-brand-name { font-size:1rem; font-weight:900; letter-spacing:.01em; line-height:1.05; white-space:nowrap; }
         .top-brand-name small { display:block; margin-top:4px; font-size:.58rem; font-weight:700; letter-spacing:.12em; opacity:.76; }
         .app-navbar { min-width:0; flex:1; align-items:center; justify-content:space-between; gap:12px; }
         .main-nav { display:flex; align-items:center; gap:4px; min-width:0; }
         .app-nav-link { display:flex; align-items:center; gap:7px; padding:10px 12px; border:0; border-radius:999px; color:rgba(255,255,255,.88); background:transparent; text-decoration:none; white-space:nowrap; font-size:.84rem; font-weight:800; transition:background .15s,color .15s; }
         .app-nav-link i { font-size:1rem; }
-        .app-nav-link:hover,.app-nav-link:focus,.app-nav-link.active { background:rgba(255,255,255,.19); color:#fff; }
+        .app-nav-link:hover,.app-nav-link:focus,.app-nav-link.active { background:rgba(231,183,47,.2); color:#fff8d8; }
         .nav-dropdown .dropdown-menu { min-width:220px; padding:8px; border:1px solid #e8edf5; border-radius:16px; box-shadow:0 14px 34px rgba(16,38,70,.16); }
         .nav-dropdown .dropdown-item { padding:9px 11px; border-radius:10px; color:#243b59; font-size:.88rem; font-weight:700; }
-        .nav-dropdown .dropdown-item:hover,.nav-dropdown .dropdown-item.active { color:#155cba; background:#edf4ff; }
+        .nav-dropdown .dropdown-item:hover,.nav-dropdown .dropdown-item.active { color:#176b35; background:#edf5e9; }
         .account-chip { display:flex; align-items:center; gap:9px; padding:5px 8px 5px 5px; border:1px solid rgba(255,255,255,.25); border-radius:999px; color:#fff; text-decoration:none; white-space:nowrap; background:rgba(255,255,255,.1); }
-        .account-avatar { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff; color:#155cba; font-weight:900; }
+        .account-avatar { display:grid; place-items:center; width:34px; height:34px; border:1px solid #e7b72f; border-radius:50%; background:#fff8dc; color:#176b35; font-weight:900; }
         .account-meta { line-height:1.05; font-size:.78rem; font-weight:800; }
         .account-meta small { display:block; margin-top:4px; font-size:.65rem; font-weight:700; opacity:.74; text-transform:capitalize; }
         .navbar-toggler { color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:12px; padding:7px 10px; box-shadow:none!important; }
@@ -453,20 +453,23 @@
         .kpi::after,.stat-card::after { display:none; }
         .kpi-label,.stat-card .label { color:#6d7e94; font-size:.69rem; letter-spacing:.08em; }
         .kpi-value,.stat-card .value { color:#142d4d; font-size:1.65rem; }
-        .btn-primary-ui { color:#fff; border:0; border-radius:999px; padding:.62rem 1.1rem; background:linear-gradient(135deg,#1764c0,#2679df); box-shadow:0 5px 12px rgba(23,100,192,.2); }
-        .btn-primary-ui:hover { color:#fff; background:linear-gradient(135deg,#0e4fa3,#1764c0); box-shadow:0 7px 16px rgba(23,100,192,.25); }
+        .btn-primary-ui { color:#fff; border:0; border-radius:999px; padding:.62rem 1.1rem; background:linear-gradient(135deg,#176b35,#258343); box-shadow:0 5px 12px rgba(23,107,53,.2); }
+        .btn-primary-ui:hover { color:#fff; background:linear-gradient(135deg,#105328,#176b35); box-shadow:0 7px 16px rgba(23,107,53,.25); }
         .btn-primary-ui-outline,.btn-soft { border-radius:999px; box-shadow:none; }
-        .btn-primary-ui-outline { color:#155cba; border:1px solid #cfe0f6; background:#f6faff; }
-        .btn-primary-ui-outline:hover { color:#0e4fa3; background:#eaf3ff; border-color:#b7d0ef; }
+        .btn-primary-ui-outline { color:#176b35; border:1px solid #e8d68b; background:#fffbee; }
+        .btn-primary-ui-outline:hover { color:#105328; background:#fff4d6; border-color:#d9bd56; }
         .btn-soft { border:1px solid #e2e8f0; background:#fff; color:#314963; }
         .form-control,.form-select { border:1px solid #dce4ee; border-radius:11px; font-weight:500; }
-        .form-control:focus,.form-select:focus { border-color:#6ba4e8; box-shadow:0 0 0 3px rgba(23,100,192,.13); }
+        .form-control:focus,.form-select:focus { border-color:#75a87d; box-shadow:0 0 0 3px rgba(23,107,53,.13); }
         .table-ui thead th { background:#f7f9fc; border-bottom:1px solid #e7edf4; color:#6b7b90; }
         .table-ui tbody td { border-color:#edf1f5; font-weight:600; }
         .pill { border-width:1px; }
         .callout { border:1px solid #cfe0f6; border-radius:14px; background:#edf5ff; color:#234d7a; }
         .alert { border-width:1px; box-shadow:none; }
         .empty { border:1px dashed #d3dce7; border-radius:20px; background:#fff; }
+        .text-primary { color:#176b35!important; }
+        .pill-blue { color:#176b35; background:#e8f4e8; border-color:#b9d9bb; }
+        .row > [class*="col-"] .kpi,.row > [class*="col-"] .card-ui { animation:none; }
         @media (max-width:1199.98px) {
             .topbar { top:8px; margin:8px 10px 0; border-radius:22px; flex-wrap:wrap; }
             .app-navbar { flex-basis:100%; padding:8px 2px 4px; }
