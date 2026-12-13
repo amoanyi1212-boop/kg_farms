@@ -3,6 +3,7 @@ from flask_login import login_required, current_user
 from database import db
 from models import EggCollection, EggInventory
 from utils.permissions import worker_required, supervisor_required
+from utils.stock import egg_stock_summary
 from datetime import datetime, date
 
 eggs_bp = Blueprint('eggs', __name__, url_prefix='/eggs')
@@ -22,7 +23,7 @@ def _parse_date(val, default=None):
 @worker_required
 def inventory():
     items = EggInventory.query.order_by(EggInventory.created_at.desc()).all()
-    return render_template('eggs/inventory.html', items=items)
+    return render_template('eggs/inventory.html', items=items, stock=egg_stock_summary())
 
 
 @eggs_bp.route('/add', methods=['GET', 'POST'])

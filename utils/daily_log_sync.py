@@ -1,0 +1,160 @@
+"""Keep the operational records represented by a daily log in sync."""
+
+from sqlalchemy import func
+
+from models import EggCollection, Sale, Expense, MortalityLog, FeedInventory, FeedLog
+from database import db
+
+
+def sync_daily_log(entry, actor_id=None, sync_feed=True):
+    actor_id = actor_id or entry.manager_id
+
+    collection = EggCollection.query.filter_by(source_log_id=entry.id).first()
+    egg_count = (entry.good_eggs or 0) + (entry.broken_eggs or 0) + (entry.soft_shell_eggs or 0)
+    if egg_count:
+        if not collection:
+            collection = EggCollection.query.filter_by(
+                collection_date=entry.log_date,
+                good_eggs=entry.good_eggs or 0,
+                broken_eggs=entry.broken_eggs or 0,
+                soft_shell=entry.soft_shell_eggs or 0,
+                notes='Synced from daily logbook.',
+            ).first()
+        if not collection:
+            collection = EggCollection(collected_by=actor_id)
+            db.session.add(collection)
+        collection.source_log_id = entry.id
+        collection.collection_date = entry.log_date
+        collection.good_eggs = entry.good_eggs or 0
+        collection.broken_eggs = entry.broken_eggs or 0
+        collection.soft_shell = entry.soft_shell_eggs or 0
+        collection.source_batch = None
+        collection.notes = 'Synced from daily logbook.'
+    elif collection:
+        db.session.delete(collection)
+
+    sale = Sale.query.filter_by(source_log_id=entry.id).first()
+    crates_sold = entry.crates_sold or 0
+    received = entry.money_received or 0
+    owed = entry.amount_owed or 0
+    if crates_sold > 0 or received > 0 or owed > 0:
+        if not sale:
+            sale = Sale.query.filter_by(
+                sale_date=entry.log_date,
+                sale_type='eggs',
+                item_description='Eggs (daily logbook)',
+                notes='Synced from daily logbook.',
+            ).first()
+        if not sale:
+            sale = Sale(sold_by=actor_id)
+            db.session.add(sale)
+        quantity = crates_sold
+        price = entry.price_per_crate or 0
+        total = quantity * price if quantity > 0 and price else received + owed
+        if not total and quantity > 0:
+            total = quantity * price
+        final = received + owed if received + owed else total
+        sale.source_log_id = entry.id
+        sale.sale_type = 'eggs'
+        sale.item_description = 'Eggs (daily logbook)' if quantity > 0 else 'Egg sale (quantity not recorded)'
+        sale.quantity = quantity
+        sale.unit_price = price or (final / quantity if quantity > 0 else 0)
+        sale.total_amount = total
+        sale.discount = max(0, total - final)
+        sale.final_amount = final
+        sale.payment_status = 'Paid' if owed <= 0 else ('Partial' if received > 0 else 'Unpaid')
+        sale.sale_date = entry.log_date
+        sale.payment_method = 'Cash'
+        sale.notes = 'Synced from daily logbook.'
+    elif sale:
+        db.session.delete(sale)
+
+    expense = Expense.query.filter_by(source_log_id=entry.id).first()
+    if entry.expense_item and entry.expense_amount and entry.expense_amount > 0:
+        if not expense:
+            expense = Expense.query.filter_by(
+                expense_date=entry.log_date,
+                description=entry.expense_item,
+                amount=entry.expense_amount,
+                notes='Synced from daily logbook.',
+            ).first()
+        if not expense:
+            expense = Expense(recorded_by=actor_id)
+            db.session.add(expense)
+        expense.source_log_id = entry.id
+        expense.category = 'Farm operations'
+        expense.description = entry.expense_item
+        expense.amount = entry.expense_amount
+        expense.expense_date = entry.log_date
+        expense.payment_method = 'Cash'
+        expense.notes = 'Synced from daily logbook.'
+    elif expense:
+        db.session.delete(expense)
+
+    mortality = MortalityLog.query.filter_by(source_log_id=entry.id).first()
+    if entry.bird_deaths and entry.bird_deaths > 0:
+        if not mortality:
+            mortality = MortalityLog.query.filter_by(
+                date_of_death=entry.log_date,
+                animal_category='poultry',
+                animal_type='Birds',
+                quantity_dead=entry.bird_deaths,
+                notes='Synced from daily logbook.',
+            ).first()
+        if not mortality:
+            mortality = MortalityLog(recorded_by=actor_id)
+            db.session.add(mortality)
+        mortality.source_log_id = entry.id
+        mortality.animal_category = 'poultry'
+        mortality.animal_type = 'Birds'
+        mortality.quantity_dead = entry.bird_deaths
+        mortality.date_of_death = entry.log_date
+        mortality.cause = None
+        mortality.notes = 'Synced from daily logbook.'
+    elif mortality:
+        db.session.delete(mortality)
+
+    feed_warning = None
+    if sync_feed:
+        previous_feed_logs = FeedLog.query.filter_by(source_log_id=entry.id).all()
+        for previous in previous_feed_logs:
+            if previous.feed:
+                previous.feed.quantity_in_stock = (previous.feed.quantity_in_stock or 0) + (previous.quantity_given or 0)
+            db.session.delete(previous)
+
+        feed_used = entry.bags_used or 0
+        feed_name = (entry.feed_type or '').strip()
+        if feed_used > 0 and feed_name:
+            feed_items = FeedInventory.query.filter(
+                func.lower(FeedInventory.feed_name) == feed_name.lower()
+            ).order_by(FeedInventory.created_at.asc()).all()
+            bag_items = [item for item in feed_items if (item.unit or 'bags').strip().lower() in ('bag', 'bags')]
+            if not bag_items:
+                feed_warning = f'Feed stock was not changed: “{feed_name}” was not found in inventory with bags as its unit.'
+            else:
+                existing_usage = None
+                if not previous_feed_logs:
+                    existing_usage = FeedLog.query.filter(
+                        FeedLog.feed_id.in_([item.id for item in bag_items]),
+                        FeedLog.date_given == entry.log_date,
+                        FeedLog.quantity_given == feed_used,
+                        FeedLog.source_log_id.is_(None),
+                    ).first()
+                if existing_usage:
+                    existing_usage.source_log_id = entry.id
+                else:
+                    selected = max(bag_items, key=lambda item: item.quantity_in_stock or 0)
+                    selected.quantity_in_stock = (selected.quantity_in_stock or 0) - feed_used
+                    db.session.add(FeedLog(
+                        feed_id=selected.id,
+                        quantity_given=feed_used,
+                        unit=selected.unit or 'bags',
+                        animal_type='Poultry',
+                        date_given=entry.log_date,
+                        fed_by=actor_id,
+                        notes='Synced from daily logbook.',
+                        source_log_id=entry.id,
+                    ))
+        elif feed_used > 0:
+            feed_warning = 'Feed stock was not changed: enter the feed name used so it can be matched to inventory.'
+    return feed_warning

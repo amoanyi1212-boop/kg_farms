@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from sqlalchemy import func
 from database import db
 from models import Poultry, Livestock, EggCollection, Sale, Expense, MortalityLog, FeedInventory, DailyLogbook
+from utils.stock import egg_stock_summary
 
 dashboard_bp = Blueprint('dashboard', __name__)
 
@@ -29,8 +30,13 @@ def index():
     month_deaths = db.session.query(func.coalesce(func.sum(MortalityLog.quantity_dead), 0)).filter(
         MortalityLog.date_of_death >= month_start).scalar()
 
-    low_feed = FeedInventory.query.filter(
-        FeedInventory.quantity_in_stock <= FeedInventory.reorder_level).count()
+    feed_summary = db.session.query(
+        FeedInventory.feed_name,
+        FeedInventory.unit,
+        func.coalesce(func.sum(FeedInventory.quantity_in_stock), 0).label('quantity'),
+        func.coalesce(func.max(FeedInventory.reorder_level), 0).label('reorder_level'),
+    ).group_by(FeedInventory.feed_name, FeedInventory.unit).order_by(FeedInventory.feed_name).all()
+    low_feed = sum(1 for f in feed_summary if f.quantity <= f.reorder_level)
 
     # Last 7 days egg collection for chart
     egg_labels, egg_data = [], []
@@ -62,6 +68,8 @@ def index():
         month_profit=month_profit,
         month_deaths=month_deaths,
         low_feed=low_feed,
+        feed_summary=feed_summary,
+        egg_stock=egg_stock_summary(),
         egg_labels=egg_labels,
         egg_data=egg_data,
         sales_labels=sales_labels,

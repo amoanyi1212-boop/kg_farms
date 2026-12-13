@@ -11,6 +11,9 @@
         <a href="{{ url_for('feed.log') }}" class="btn btn-primary-ui-outline">Log Usage</a>
     </div>
 </div>
+{% if stock_summary %}<div class="row g-3 mb-4">
+{% for f in stock_summary %}<div class="col-sm-6 col-lg-4"><div class="kpi"><div class="kpi-label">{{ f.feed_name }} · total on hand</div><div class="kpi-value {% if f.quantity < 0 %}text-danger{% endif %}">{% if f.quantity < 0 %}Short by {{ '%.2f'|format(-f.quantity) }}{% else %}{{ '%.2f'|format(f.quantity) }}{% endif %} {{ f.unit }}</div><div class="form-hint">Reorder at {{ '%.2f'|format(f.reorder_level) }} {{ f.unit }} · {% if f.quantity <= f.reorder_level %}<span class="text-danger">Low stock</span>{% else %}<span class="text-success">In stock</span>{% endif %}</div></div></div>{% endfor %}
+</div>{% endif %}
 {% if items %}
 <div class="card-ui">
 <table class="table table-ui mb-0 align-middle">

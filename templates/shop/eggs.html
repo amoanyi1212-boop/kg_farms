@@ -3,12 +3,13 @@
 {% block content %}
 <div class="container py-5">
     <h2 class="fw-bold mb-4">Fresh Eggs</h2>
+    <div class="alert alert-success mb-4">Available now: <strong>{{ stock.available_crates }} full crates and {{ stock.loose_eggs }} loose eggs</strong> ({{ stock.available_eggs }} eggs total, 30 per crate). Stock includes collections and subtracts recorded egg sales.{% if stock.shortfall_eggs %}<br><span class="text-danger">Please confirm availability with the farm before ordering.</span>{% endif %}</div>
     <div class="row g-4">
     {% for e in items %}
         <div class="col-md-4">
             <div class="product-card p-4">
                 <h5 class="fw-bold">{{ e.egg_type }} Eggs</h5>
-                <p class="text-muted small mb-1">{{ e.grade or 'Standard' }} · {{ e.crates_in_stock }} crates available</p>
+                <p class="text-muted small mb-1">{{ e.grade or 'Standard' }} · Farm wide availability is shown above</p>
                 {% if e.price_per_crate %}<p class="fw-semibold text-success mb-3">GH₵ {{ '%.2f'|format(e.price_per_crate) }} / crate</p>{% endif %}
                 <a href="{{ url_for('shop.order') }}" class="btn btn-shop btn-sm">Order Now</a>
             </div>

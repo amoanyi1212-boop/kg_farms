@@ -3,6 +3,8 @@ from flask_login import UserMixin
 from database import db, login_manager
 from werkzeug.security import generate_password_hash, check_password_hash
 
+EGGS_PER_CRATE = 30
+
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
@@ -122,7 +124,7 @@ class EggInventory(db.Model):
 
     @property
     def total_eggs(self):
-        return (self.crates_in_stock or 0) * 30 + (self.loose_eggs or 0)
+        return (self.crates_in_stock or 0) * EGGS_PER_CRATE + (self.loose_eggs or 0)
 
 
 class EggCollection(db.Model):
@@ -168,6 +170,7 @@ class FeedLog(db.Model):
     date_given = db.Column(db.Date, default=date.today)
     fed_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     notes = db.Column(db.Text)
+    source_log_id = db.Column(db.Integer, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     feed = db.relationship('FeedInventory', backref='logs')
 

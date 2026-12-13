@@ -22,7 +22,14 @@ def _parse_date(val, default=None):
 @worker_required
 def inventory():
     items = FeedInventory.query.order_by(FeedInventory.feed_name).all()
-    return render_template('feed/inventory.html', items=items)
+    from sqlalchemy import func
+    stock_summary = db.session.query(
+        FeedInventory.feed_name,
+        FeedInventory.unit,
+        func.coalesce(func.sum(FeedInventory.quantity_in_stock), 0).label('quantity'),
+        func.coalesce(func.max(FeedInventory.reorder_level), 0).label('reorder_level'),
+    ).group_by(FeedInventory.feed_name, FeedInventory.unit).order_by(FeedInventory.feed_name).all()
+    return render_template('feed/inventory.html', items=items, stock_summary=stock_summary)
 
 
 @feed_bp.route('/add', methods=['GET', 'POST'])
@@ -100,10 +107,12 @@ def log():
         )
         feed = FeedInventory.query.get(feed_id)
         if feed:
-            feed.quantity_in_stock = max(0, (feed.quantity_in_stock or 0) - qty)
+            feed.quantity_in_stock = (feed.quantity_in_stock or 0) - qty
         db.session.add(fl)
         db.session.commit()
         flash('Feed usage logged and stock reduced.', 'success')
+        if feed and feed.quantity_in_stock < 0:
+            flash(f'{feed.feed_name} is short by {abs(feed.quantity_in_stock):g} {feed.unit}. Restock or correct the inventory balance.', 'warning')
         return redirect(url_for('feed.log_list'))
     return render_template('feed/log_form.html', feeds=feeds)
 

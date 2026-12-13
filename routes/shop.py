@@ -3,6 +3,7 @@ from flask_login import current_user
 from database import db
 from models import ShopOrder, EggInventory, Poultry, Livestock
 from utils.permissions import supervisor_required
+from utils.stock import egg_stock_summary
 from datetime import datetime
 import json, random, string
 
@@ -18,7 +19,7 @@ def home():
 @shop_bp.route('/eggs')
 def eggs():
     items = EggInventory.query.filter_by(status='Available').all()
-    return render_template('shop/eggs.html', items=items)
+    return render_template('shop/eggs.html', items=items, stock=egg_stock_summary())
 
 @shop_bp.route('/poultry')
 def poultry():

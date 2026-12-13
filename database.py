@@ -75,10 +75,12 @@ def _ensure_columns(app):
             ('payment_method', "VARCHAR(30) DEFAULT 'Cash'"),
             ('payment_status', "VARCHAR(20) DEFAULT 'Paid'"),
             ('notes', 'TEXT'),
+            ('source_log_id', 'INTEGER'),
         ],
         'expenses': [
             ('payment_method', "VARCHAR(30) DEFAULT 'Cash'"),
             ('notes', 'TEXT'),
+            ('source_log_id', 'INTEGER'),
         ],
         'daily_logbook': [
             ('day_name', 'VARCHAR(20)'),
@@ -91,6 +93,7 @@ def _ensure_columns(app):
             ('batch_or_tag', 'VARCHAR(100)'),
             ('cause', 'VARCHAR(150)'),
             ('notes', 'TEXT'),
+            ('source_log_id', 'INTEGER'),
         ],
         'users': [
             ('phone', 'VARCHAR(20)'),
@@ -98,9 +101,7 @@ def _ensure_columns(app):
             ('is_active', 'BOOLEAN DEFAULT TRUE'),
         ],
         'egg_collections': [('source_log_id', 'INTEGER')],
-        'sales': [('source_log_id', 'INTEGER')],
-        'expenses': [('source_log_id', 'INTEGER')],
-        'mortality_logs': [('source_log_id', 'INTEGER')],
+        'feed_logs': [('source_log_id', 'INTEGER')],
     }
 
     try:
@@ -132,12 +133,17 @@ def init_db(app):
     with app.app_context():
         try:
             import models
-            from models import User
+            from models import User, DailyLogbook
+            from utils.daily_log_sync import sync_daily_log
             db.create_all()
             _ensure_columns(app)
             # Upgrade the previous role names without affecting account history.
             User.query.filter_by(role='staff').update({'role': 'worker'})
             User.query.filter_by(role='manager').update({'role': 'supervisor'})
+            db.session.commit()
+            # Populate the linked records for daily logs saved before this sync existed.
+            for entry in DailyLogbook.query.order_by(DailyLogbook.id.asc()).all():
+                sync_daily_log(entry, sync_feed=False)
             db.session.commit()
             print("[K&G Farms] Database tables ready", flush=True)
 
