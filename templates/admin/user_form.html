@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Add User – K&G Farms{% endblock %}
+{% block title %}{% if user %}Edit{% else %}Add{% endif %} User – K&G Farms{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-6">
-<div class="card-ui"><div class="card-header">Add User</div><div class="card-body p-4">
-<form method="post">
-<div class="row g-3">
-    <div class="col-md-6"><label class="form-label">Full name *</label><input type="text" name="full_name" class="form-control" required></div>
-    <div class="col-md-6"><label class="form-label">Username *</label><input type="text" name="username" class="form-control" required></div>
-    <div class="col-md-6"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required></div>
-    <div class="col-md-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control"></div>
-    <div class="col-md-6"><label class="form-label">Role</label>
-        <select name="role" class="form-select"><option value="staff">Staff</option><option value="manager">Manager</option><option value="admin">Admin</option></select></div>
-    <div class="col-md-6"><label class="form-label">Password *</label><input type="password" name="password" class="form-control" required></div>
-</div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-primary-ui">Create User</button><a href="{{ url_for('admin.users') }}" class="btn btn-light">Cancel</a></div>
-</form></div></div></div></div>
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card-ui"><div class="card-header">{% if user %}Edit user{% else %}Add user{% endif %}</div><div class="card-body p-4">
+<p class="text-muted">Security: dashboard and read only records. Worker: daily logs, egg collection and mortality entry. Supervisor: farm operations, sales, expenses and reports. Admin: full access and user management.</p>
+<form method="post"><div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Full name *</label><input type="text" name="full_name" class="form-control" value="{{ user.full_name if user else '' }}" required></div>
+    <div class="col-md-6"><label class="form-label">Username *</label><input type="text" name="username" class="form-control" value="{{ user.username if user else '' }}" required></div>
+    <div class="col-md-6"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" value="{{ user.email if user else '' }}" required></div>
+    <div class="col-md-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ user.phone if user else '' }}"></div>
+    <div class="col-md-6"><label class="form-label">Role</label><select name="role" class="form-select">
+        {% for value, label in [('security','Security'),('worker','Worker'),('supervisor','Supervisor'),('admin','Admin')] %}<option value="{{ value }}" {% if (user and user.role == value) or (not user and value == 'worker') %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+    {% if user %}<div class="col-md-6"><label class="form-label">Account status</label><select name="is_active" class="form-select"><option value="1" {% if user.is_active %}selected{% endif %}>Active</option><option value="0" {% if not user.is_active %}selected{% endif %}>Inactive (left / access paused)</option></select></div>{% endif %}
+    <div class="col-md-6"><label class="form-label">{% if user %}New password{% else %}Password *{% endif %}</label><input type="password" name="password" class="form-control" {% if not user %}required{% endif %} minlength="8" autocomplete="new-password">{% if user %}<div class="form-hint">Leave blank to keep the current password.</div>{% endif %}</div>
+</div><div class="mt-4 d-flex gap-2"><button class="btn btn-primary-ui">{% if user %}Save changes{% else %}Create user{% endif %}</button><a href="{{ url_for('admin.users') }}" class="btn btn-light">Cancel</a></div></form>
+</div></div></div></div>
 {% endblock %}

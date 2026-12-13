@@ -97,6 +97,10 @@ def _ensure_columns(app):
             ('last_login', 'TIMESTAMP'),
             ('is_active', 'BOOLEAN DEFAULT TRUE'),
         ],
+        'egg_collections': [('source_log_id', 'INTEGER')],
+        'sales': [('source_log_id', 'INTEGER')],
+        'expenses': [('source_log_id', 'INTEGER')],
+        'mortality_logs': [('source_log_id', 'INTEGER')],
     }
 
     try:
@@ -131,6 +135,10 @@ def init_db(app):
             from models import User
             db.create_all()
             _ensure_columns(app)
+            # Upgrade the previous role names without affecting account history.
+            User.query.filter_by(role='staff').update({'role': 'worker'})
+            User.query.filter_by(role='manager').update({'role': 'supervisor'})
+            db.session.commit()
             print("[K&G Farms] Database tables ready", flush=True)
 
             admin = User.query.filter_by(username='admin').first()

@@ -5,6 +5,7 @@
     <h2 class="fw-bold mb-0" style="font-size:1.3rem;">{% if mode=='edit' %}Edit{% else %}New{% endif %} Daily Log</h2>
     <a href="{{ url_for('logbook.index') }}" class="btn btn-light btn-sm">Back</a>
 </div>
+<div class="callout mb-3">Saving this log automatically updates egg collection, egg sales, the expense entry, and poultry mortality for this date. Editing this log updates the same linked records instead of creating duplicates.</div>
 <form method="post" class="card-ui">
 <div class="card-body p-4">
     <div class="row g-3 mb-3">

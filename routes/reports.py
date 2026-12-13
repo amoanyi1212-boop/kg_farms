@@ -4,11 +4,13 @@ from datetime import datetime, date, timedelta
 from sqlalchemy import func
 from database import db
 from models import Sale, Expense, MortalityLog, EggCollection, Poultry, Livestock
+from utils.permissions import supervisor_required
 
 reports_bp = Blueprint('reports', __name__, url_prefix='/reports')
 
 @reports_bp.route('/')
 @login_required
+@supervisor_required
 def summary():
     today = date.today()
     month_start = today.replace(day=1)
@@ -29,6 +31,7 @@ def summary():
 
 @reports_bp.route('/daily')
 @login_required
+@supervisor_required
 def daily():
     selected = request.args.get('date', date.today().strftime('%Y-%m-%d'))
     try:

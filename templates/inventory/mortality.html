@@ -3,11 +3,11 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h2 class="fw-bold mb-0" style="font-size:1.4rem;">Mortality Log</h2>
-    <a href="{{ url_for('inventory.add_mortality') }}" class="btn btn-primary-ui btn-sm"><i class="bi bi-plus-lg"></i> Record</a>
+    {% if current_user.role != 'security' %}<a href="{{ url_for('inventory.add_mortality') }}" class="btn btn-primary-ui btn-sm"><i class="bi bi-plus-lg"></i> Record</a>{% endif %}
 </div>
 <div class="card-ui">
 <table class="table table-ui mb-0">
-<thead><tr><th>Date</th><th>Category</th><th>Type</th><th>Qty</th><th>Cause</th></tr></thead>
+<thead><tr><th>Date</th><th>Category</th><th>Type</th><th>Qty</th><th>Cause</th><th>Actions</th></tr></thead>
 <tbody>
 {% for m in items %}
 <tr>
@@ -15,10 +15,11 @@
     <td>{{ m.animal_category }}</td>
     <td>{{ m.animal_type or '—' }}</td>
     <td class="text-danger fw-semibold">{{ m.quantity_dead }}</td>
-    <td>{{ m.cause or '—' }}</td>
+    <td>{{ m.cause or '—' }}{% if m.source_log_id %}<div class="small text-muted">From daily log</div>{% endif %}</td>
+    <td>{% if m.source_log_id and current_user.role != 'security' %}<a href="{{ url_for('logbook.edit', entry_id=m.source_log_id) }}" class="btn btn-sm btn-soft">Edit log</a>{% elif not m.source_log_id and current_user.role in ['supervisor','admin'] %}<a href="{{ url_for('inventory.edit_mortality', item_id=m.id) }}" class="btn btn-sm btn-soft">Edit</a><form method="post" action="{{ url_for('inventory.delete_mortality', item_id=m.id) }}" class="d-inline" onsubmit="return confirm('Delete this mortality record?');"><button class="btn btn-sm btn-outline-danger">Delete</button></form>{% endif %}</td>
 </tr>
 {% else %}
-<tr><td colspan="5" class="text-center text-muted py-5">No mortality records</td></tr>
+<tr><td colspan="6" class="text-center text-muted py-5">No mortality records</td></tr>
 {% endfor %}
 </tbody></table></div>
 {% endblock %}

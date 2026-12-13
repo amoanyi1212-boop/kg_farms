@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from database import db
 from models import Poultry, Livestock, MortalityLog
+from utils.permissions import worker_required, supervisor_required, roles_required
 from datetime import datetime, date
 
 inventory_bp = Blueprint('inventory', __name__, url_prefix='/inventory')
@@ -20,6 +21,7 @@ def _parse_date(val, default=None):
 
 @inventory_bp.route('/poultry')
 @login_required
+@supervisor_required
 def poultry():
     items = Poultry.query.order_by(Poultry.date_acquired.desc(), Poultry.created_at.desc()).all()
     return render_template('inventory/poultry.html', items=items)
@@ -27,6 +29,7 @@ def poultry():
 
 @inventory_bp.route('/poultry/add', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def add_poultry():
     if request.method == 'POST':
         acquired = _parse_date(request.form.get('date_acquired'), date.today())
@@ -55,6 +58,7 @@ def add_poultry():
 
 @inventory_bp.route('/poultry/<int:item_id>/edit', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def edit_poultry(item_id):
     item = Poultry.query.get_or_404(item_id)
     if request.method == 'POST':
@@ -78,6 +82,7 @@ def edit_poultry(item_id):
 
 @inventory_bp.route('/poultry/<int:item_id>/delete', methods=['POST'])
 @login_required
+@supervisor_required
 def delete_poultry(item_id):
     item = Poultry.query.get_or_404(item_id)
     name = item.batch_name
@@ -91,6 +96,7 @@ def delete_poultry(item_id):
 
 @inventory_bp.route('/livestock')
 @login_required
+@supervisor_required
 def livestock():
     items = Livestock.query.order_by(Livestock.created_at.desc()).all()
     return render_template('inventory/livestock.html', items=items)
@@ -98,6 +104,7 @@ def livestock():
 
 @inventory_bp.route('/livestock/add', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def add_livestock():
     if request.method == 'POST':
         l = Livestock(
@@ -122,6 +129,7 @@ def add_livestock():
 
 @inventory_bp.route('/livestock/<int:item_id>/edit', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def edit_livestock(item_id):
     item = Livestock.query.get_or_404(item_id)
     if request.method == 'POST':
@@ -146,6 +154,7 @@ def edit_livestock(item_id):
 
 @inventory_bp.route('/mortality')
 @login_required
+@roles_required('security', 'worker', 'supervisor', 'admin')
 def mortality():
     items = MortalityLog.query.order_by(MortalityLog.date_of_death.desc()).limit(50).all()
     return render_template('inventory/mortality.html', items=items)
@@ -153,6 +162,7 @@ def mortality():
 
 @inventory_bp.route('/mortality/add', methods=['GET', 'POST'])
 @login_required
+@worker_required
 def add_mortality():
     if request.method == 'POST':
         m = MortalityLog(
@@ -169,4 +179,40 @@ def add_mortality():
         db.session.commit()
         flash('Mortality recorded.', 'success')
         return redirect(url_for('inventory.mortality'))
-    return render_template('inventory/mortality_form.html', today=date.today().isoformat())
+    return render_template('inventory/mortality_form.html', item=None, today=date.today().isoformat())
+
+
+@inventory_bp.route('/mortality/<int:item_id>/edit', methods=['GET', 'POST'])
+@login_required
+@supervisor_required
+def edit_mortality(item_id):
+    item = MortalityLog.query.get_or_404(item_id)
+    if item.source_log_id:
+        flash('This mortality entry is linked to a daily log. Edit the daily log to change it.', 'info')
+        return redirect(url_for('logbook.edit', entry_id=item.source_log_id))
+    if request.method == 'POST':
+        item.animal_category = request.form.get('animal_category')
+        item.animal_type = request.form.get('animal_type') or None
+        item.batch_or_tag = request.form.get('batch_or_tag') or None
+        item.quantity_dead = max(1, int(request.form.get('quantity_dead') or 1))
+        item.cause = request.form.get('cause') or None
+        item.date_of_death = _parse_date(request.form.get('date_of_death'), item.date_of_death)
+        item.notes = request.form.get('notes') or None
+        db.session.commit()
+        flash('Mortality record updated.', 'success')
+        return redirect(url_for('inventory.mortality'))
+    return render_template('inventory/mortality_form.html', item=item, today=item.date_of_death.isoformat())
+
+
+@inventory_bp.route('/mortality/<int:item_id>/delete', methods=['POST'])
+@login_required
+@supervisor_required
+def delete_mortality(item_id):
+    item = MortalityLog.query.get_or_404(item_id)
+    if item.source_log_id:
+        flash('This mortality entry is linked to a daily log. Edit the daily log to remove the death count.', 'info')
+    else:
+        db.session.delete(item)
+        db.session.commit()
+        flash('Mortality record deleted.', 'success')
+    return redirect(url_for('inventory.mortality'))

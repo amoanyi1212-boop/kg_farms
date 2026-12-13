@@ -28,6 +28,8 @@
             --shadow-hover: 0 6px 0 #cbd5e1, 0 14px 28px rgba(15, 23, 42, 0.1);
         }
         * { box-sizing: border-box; }
+        html, body { scrollbar-width: none; -ms-overflow-style: none; }
+        html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
         body {
             font-family: 'Nunito', system-ui, sans-serif;
             background: var(--bg);
@@ -78,7 +80,9 @@
         }
         .sidebar-nav {
             flex: 1; overflow-y: auto; padding: .85rem .7rem 1.4rem;
+            scrollbar-width: none; -ms-overflow-style: none;
         }
+        .sidebar-nav::-webkit-scrollbar { display: none; }
         .nav-label {
             font-size: .68rem; font-weight: 800; letter-spacing: .1em;
             text-transform: uppercase; color: rgba(255,255,255,0.4);
@@ -423,35 +427,39 @@
             <i class="bi bi-grid-1x2"></i> Dashboard
         </a>
         <div class="nav-label">Operations</div>
-        <a class="nav-item {% if request.endpoint and 'poultry' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.poultry') }}">
+        {% if current_user.role in ['supervisor','admin'] %}<a class="nav-item {% if request.endpoint and 'poultry' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.poultry') }}">
             <i class="bi bi-egg-fried"></i> Poultry
         </a>
         <a class="nav-item {% if request.endpoint and 'livestock' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.livestock') }}">
             <i class="bi bi-heart-pulse"></i> Livestock
-        </a>
+        </a>{% endif %}
+        {% if current_user.role != 'security' %}
         <a class="nav-item {% if request.endpoint and request.endpoint.startswith('eggs.') %}active{% endif %}" href="{{ url_for('eggs.inventory') }}">
             <i class="bi bi-egg"></i> Eggs
         </a>
         <a class="nav-item {% if request.endpoint and request.endpoint.startswith('feed.') %}active{% endif %}" href="{{ url_for('feed.inventory') }}">
             <i class="bi bi-basket2"></i> Feed
-        </a>
+        </a>{% endif %}
         <a class="nav-item {% if request.endpoint and 'mortality' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.mortality') }}">
             <i class="bi bi-clipboard2-pulse"></i> Mortality
         </a>
-        <div class="nav-label">Finance</div>
+        {% if current_user.role in ['supervisor','admin'] %}<div class="nav-label">Finance</div>
         <a class="nav-item {% if request.endpoint and request.endpoint.startswith('sales.') and 'expense' not in request.endpoint %}active{% endif %}" href="{{ url_for('sales.history') }}">
             <i class="bi bi-cash-stack"></i> Sales
         </a>
         <a class="nav-item {% if request.endpoint and 'expense' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('sales.expenses') }}">
             <i class="bi bi-receipt"></i> Expenses
-        </a>
+        </a>{% endif %}
         <div class="nav-label">Records</div>
+        {% if current_user.role != 'security' %}
         <a class="nav-item {% if request.endpoint and request.endpoint.startswith('logbook.') %}active{% endif %}" href="{{ url_for('logbook.index') }}">
             <i class="bi bi-journal-text"></i> Daily Logbook
         </a>
-        <a class="nav-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.summary') }}">
+        {% endif %}
+        {% if current_user.role in ['supervisor','admin'] %}<a class="nav-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.summary') }}">
             <i class="bi bi-bar-chart"></i> Reports
-        </a>
+        </a>{% endif %}
+        {% if current_user.role in ['supervisor','admin'] %}
         <div class="nav-label">Shop</div>
         <a class="nav-item" href="{{ url_for('shop.manage_orders') }}">
             <i class="bi bi-bag-check"></i> Orders
@@ -459,6 +467,7 @@
         <a class="nav-item" href="{{ url_for('shop.home') }}" target="_blank">
             <i class="bi bi-box-arrow-up-right"></i> Public shop
         </a>
+        {% endif %}
         {% if current_user.is_admin() %}
         <div class="nav-label">Admin</div>
         <a class="nav-item {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.users') }}">

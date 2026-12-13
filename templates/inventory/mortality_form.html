@@ -1,19 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Record Mortality – K&G Farms{% endblock %}
+{% block title %}{% if item %}Edit{% else %}Record{% endif %} Mortality – K&G Farms{% endblock %}
 {% block content %}
 <div class="row justify-content-center"><div class="col-lg-6">
-<div class="card-ui"><div class="card-header">Record Mortality</div><div class="card-body p-4">
-<form method="post">
-<div class="row g-3">
-    <div class="col-md-6"><label class="form-label">Category *</label>
-        <select name="animal_category" class="form-select" required><option>poultry</option><option>livestock</option></select></div>
+<div class="card-ui"><div class="card-header">{% if item %}Edit Mortality{% else %}Record Mortality{% endif %}</div><div class="card-body p-4">
+<form method="post"><div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Category *</label><select name="animal_category" class="form-select" required><option value="poultry" {% if not item or item.animal_category=='poultry' %}selected{% endif %}>Poultry</option><option value="livestock" {% if item and item.animal_category=='livestock' %}selected{% endif %}>Livestock</option></select></div>
     <div class="col-md-6"><label class="form-label">Date</label><input type="date" name="date_of_death" class="form-control" value="{{ today }}"></div>
-    <div class="col-md-6"><label class="form-label">Animal type</label><input type="text" name="animal_type" class="form-control" placeholder="Layer, Goat..."></div>
-    <div class="col-md-6"><label class="form-label">Batch / Tag</label><input type="text" name="batch_or_tag" class="form-control"></div>
-    <div class="col-md-6"><label class="form-label">Quantity dead *</label><input type="number" name="quantity_dead" class="form-control" value="1" min="1" required></div>
-    <div class="col-md-6"><label class="form-label">Cause</label><input type="text" name="cause" class="form-control" placeholder="Disease, predator..."></div>
-    <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
-</div>
-<div class="mt-4 d-flex gap-2"><button class="btn btn-primary-ui">Save</button><a href="{{ url_for('inventory.mortality') }}" class="btn btn-light">Cancel</a></div>
-</form></div></div></div></div>
+    <div class="col-md-6"><label class="form-label">Animal type</label><input type="text" name="animal_type" class="form-control" value="{{ item.animal_type if item else '' }}" placeholder="Layer, Goat..."></div>
+    <div class="col-md-6"><label class="form-label">Batch / Tag</label><input type="text" name="batch_or_tag" class="form-control" value="{{ item.batch_or_tag if item else '' }}"></div>
+    <div class="col-md-6"><label class="form-label">Quantity dead *</label><input type="number" name="quantity_dead" class="form-control" value="{{ item.quantity_dead if item else 1 }}" min="1" required></div>
+    <div class="col-md-6"><label class="form-label">Cause</label><input type="text" name="cause" class="form-control" value="{{ item.cause if item else '' }}" placeholder="Disease, predator..."></div>
+    <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2">{{ item.notes if item else '' }}</textarea></div>
+</div><div class="mt-4 d-flex gap-2"><button class="btn btn-primary-ui">Save</button><a href="{{ url_for('inventory.mortality') }}" class="btn btn-light">Cancel</a></div></form>
+</div></div></div></div>
 {% endblock %}

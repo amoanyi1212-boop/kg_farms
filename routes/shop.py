@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import current_user
 from database import db
 from models import ShopOrder, EggInventory, Poultry, Livestock
+from utils.permissions import supervisor_required
 from datetime import datetime
 import json, random, string
 
@@ -82,6 +83,9 @@ def contact():
 def manage_orders():
     if not current_user.is_authenticated:
         return redirect(url_for('auth.login', next='/shop/manage/orders'))
+    if current_user.role not in ('supervisor', 'admin'):
+        flash('You do not have permission to manage orders.', 'danger')
+        return redirect(url_for('dashboard.index'))
     try:
         orders = ShopOrder.query.order_by(ShopOrder.created_at.desc()).limit(100).all()
     except Exception as e:

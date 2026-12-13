@@ -12,7 +12,7 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     full_name = db.Column(db.String(150), nullable=False)
     phone = db.Column(db.String(20))
-    role = db.Column(db.String(20), default='staff')  # admin, manager, staff
+    role = db.Column(db.String(20), default='worker')  # security, worker, supervisor, admin
     is_active = db.Column(db.Boolean, default=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     last_login = db.Column(db.DateTime)
@@ -27,12 +27,13 @@ class User(UserMixin, db.Model):
         return self.role == 'admin'
 
     def is_manager_or_above(self):
-        return self.role in ('admin', 'manager')
+        return self.role in ('admin', 'supervisor')
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    user = User.query.get(int(user_id))
+    return user if user and user.is_active else None
 
 
 class Poultry(db.Model):
@@ -134,6 +135,7 @@ class EggCollection(db.Model):
     source_batch = db.Column(db.String(100))
     collected_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     notes = db.Column(db.Text)
+    source_log_id = db.Column(db.Integer, unique=True, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
     @property
@@ -186,6 +188,7 @@ class Sale(db.Model):
     payment_status = db.Column(db.String(20), default='Paid')
     sale_date = db.Column(db.Date, default=date.today, index=True)
     notes = db.Column(db.Text)
+    source_log_id = db.Column(db.Integer, unique=True, index=True)
     sold_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     seller = db.relationship('User', backref='sales')
@@ -201,6 +204,7 @@ class Expense(db.Model):
     expense_date = db.Column(db.Date, default=date.today, index=True)
     recorded_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     notes = db.Column(db.Text)
+    source_log_id = db.Column(db.Integer, unique=True, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 
@@ -215,6 +219,7 @@ class MortalityLog(db.Model):
     date_of_death = db.Column(db.Date, default=date.today, index=True)
     recorded_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     notes = db.Column(db.Text)
+    source_log_id = db.Column(db.Integer, unique=True, index=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
 

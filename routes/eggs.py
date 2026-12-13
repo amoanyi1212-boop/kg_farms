@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from database import db
 from models import EggCollection, EggInventory
+from utils.permissions import worker_required, supervisor_required
 from datetime import datetime, date
 
 eggs_bp = Blueprint('eggs', __name__, url_prefix='/eggs')
@@ -18,6 +19,7 @@ def _parse_date(val, default=None):
 
 @eggs_bp.route('/')
 @login_required
+@worker_required
 def inventory():
     items = EggInventory.query.order_by(EggInventory.created_at.desc()).all()
     return render_template('eggs/inventory.html', items=items)
@@ -25,6 +27,7 @@ def inventory():
 
 @eggs_bp.route('/add', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def add_stock():
     if request.method == 'POST':
         e = EggInventory(
@@ -50,6 +53,7 @@ def add_stock():
 
 @eggs_bp.route('/<int:item_id>/edit', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def edit_stock(item_id):
     item = EggInventory.query.get_or_404(item_id)
     if request.method == 'POST':
@@ -72,6 +76,7 @@ def edit_stock(item_id):
 
 @eggs_bp.route('/<int:item_id>/delete', methods=['POST'])
 @login_required
+@supervisor_required
 def delete_stock(item_id):
     item = EggInventory.query.get_or_404(item_id)
     db.session.delete(item)
@@ -82,6 +87,7 @@ def delete_stock(item_id):
 
 @eggs_bp.route('/collect', methods=['GET', 'POST'])
 @login_required
+@worker_required
 def collect():
     if request.method == 'POST':
         c = EggCollection(
@@ -102,6 +108,7 @@ def collect():
 
 @eggs_bp.route('/collections')
 @login_required
+@worker_required
 def collections():
     items = EggCollection.query.order_by(EggCollection.collection_date.desc()).limit(60).all()
     return render_template('eggs/collections.html', items=items)

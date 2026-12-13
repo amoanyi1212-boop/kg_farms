@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from database import db
 from models import Sale, Expense
+from utils.permissions import supervisor_required
 from datetime import datetime, date
 
 sales_bp = Blueprint('sales', __name__, url_prefix='/sales')
@@ -18,6 +19,7 @@ def _parse_date(val, default=None):
 
 @sales_bp.route('/')
 @login_required
+@supervisor_required
 def history():
     items = Sale.query.order_by(Sale.sale_date.desc()).limit(50).all()
     return render_template('sales/history.html', items=items)
@@ -25,6 +27,7 @@ def history():
 
 @sales_bp.route('/add', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def add():
     if request.method == 'POST':
         qty = float(request.form.get('quantity') or 0)
@@ -56,6 +59,7 @@ def add():
 
 @sales_bp.route('/<int:item_id>/edit', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def edit(item_id):
     item = Sale.query.get_or_404(item_id)
     if request.method == 'POST':
@@ -84,6 +88,7 @@ def edit(item_id):
 
 @sales_bp.route('/<int:item_id>/delete', methods=['POST'])
 @login_required
+@supervisor_required
 def delete(item_id):
     item = Sale.query.get_or_404(item_id)
     db.session.delete(item)
@@ -94,6 +99,7 @@ def delete(item_id):
 
 @sales_bp.route('/expenses')
 @login_required
+@supervisor_required
 def expenses():
     items = Expense.query.order_by(Expense.expense_date.desc()).limit(50).all()
     return render_template('sales/expenses.html', items=items)
@@ -101,6 +107,7 @@ def expenses():
 
 @sales_bp.route('/expenses/add', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def add_expense():
     if request.method == 'POST':
         e = Expense(
@@ -121,6 +128,7 @@ def add_expense():
 
 @sales_bp.route('/expenses/<int:item_id>/edit', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def edit_expense(item_id):
     item = Expense.query.get_or_404(item_id)
     if request.method == 'POST':
@@ -138,6 +146,7 @@ def edit_expense(item_id):
 
 @sales_bp.route('/expenses/<int:item_id>/delete', methods=['POST'])
 @login_required
+@supervisor_required
 def delete_expense(item_id):
     item = Expense.query.get_or_404(item_id)
     db.session.delete(item)

@@ -2,18 +2,9 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from database import db
 from models import User
-from functools import wraps
+from utils.permissions import admin_required
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
-
-def admin_required(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        if not current_user.is_authenticated or not current_user.is_admin():
-            flash('Admin access required.', 'danger')
-            return redirect(url_for('dashboard.index'))
-        return f(*args, **kwargs)
-    return decorated
 
 @admin_bp.route('/users')
 @login_required
@@ -27,15 +18,20 @@ def users():
 @admin_required
 def add_user():
     if request.method == 'POST':
-        if User.query.filter_by(username=request.form.get('username')).first():
+        username = (request.form.get('username') or '').strip()
+        email = (request.form.get('email') or '').strip()
+        if User.query.filter_by(username=username).first():
             flash('Username already exists.', 'danger')
             return redirect(url_for('admin.add_user'))
+        if User.query.filter_by(email=email).first():
+            flash('Email already exists.', 'danger')
+            return redirect(url_for('admin.add_user'))
         u = User(
-            username=request.form.get('username'),
-            email=request.form.get('email'),
+            username=username,
+            email=email,
             full_name=request.form.get('full_name'),
             phone=request.form.get('phone'),
-            role=request.form.get('role') or 'staff',
+            role=request.form.get('role') if request.form.get('role') in ('security', 'worker', 'supervisor', 'admin') else 'worker',
             is_active=True
         )
         u.set_password(request.form.get('password') or 'changeme')
@@ -44,3 +40,42 @@ def add_user():
         flash('User created.', 'success')
         return redirect(url_for('admin.users'))
     return render_template('admin/user_form.html', user=None)
+
+@admin_bp.route('/users/<int:user_id>/edit', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def edit_user(user_id):
+    user = User.query.get_or_404(user_id)
+    if request.method == 'POST':
+        username = (request.form.get('username') or '').strip()
+        email = (request.form.get('email') or '').strip()
+        if User.query.filter(User.id != user.id, User.username == username).first():
+            flash('Username already exists.', 'danger')
+            return redirect(url_for('admin.edit_user', user_id=user.id))
+        if User.query.filter(User.id != user.id, User.email == email).first():
+            flash('Email already exists.', 'danger')
+            return redirect(url_for('admin.edit_user', user_id=user.id))
+        role = request.form.get('role')
+        if role not in ('security', 'worker', 'supervisor', 'admin'):
+            flash('Choose a valid role.', 'danger')
+            return redirect(url_for('admin.edit_user', user_id=user.id))
+        active = request.form.get('is_active') == '1'
+        if user.id == current_user.id and (not active or role != 'admin'):
+            flash('You cannot deactivate or remove your own admin access.', 'danger')
+            return redirect(url_for('admin.edit_user', user_id=user.id))
+        if user.is_admin() and (not active or role != 'admin') and User.query.filter_by(role='admin', is_active=True).count() <= 1:
+            flash('Keep at least one active admin account.', 'danger')
+            return redirect(url_for('admin.edit_user', user_id=user.id))
+        user.username = username
+        user.email = email
+        user.full_name = (request.form.get('full_name') or '').strip()
+        user.phone = (request.form.get('phone') or '').strip() or None
+        user.role = role
+        user.is_active = active
+        password = request.form.get('password') or ''
+        if password:
+            user.set_password(password)
+        db.session.commit()
+        flash('User updated.', 'success')
+        return redirect(url_for('admin.users'))
+    return render_template('admin/user_form.html', user=user)

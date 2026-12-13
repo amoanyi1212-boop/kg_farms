@@ -7,8 +7,8 @@
         <p class="page-subtitle mb-0">Stock on hand · edit crates and loose eggs anytime</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ url_for('eggs.add_stock') }}" class="btn btn-primary-ui"><i class="bi bi-plus-lg"></i> Add Stock</a>
-        <a href="{{ url_for('eggs.collect') }}" class="btn btn-primary-ui-outline">Daily Collection</a>
+        {% if current_user.role in ['supervisor','admin'] %}<a href="{{ url_for('eggs.add_stock') }}" class="btn btn-primary-ui"><i class="bi bi-plus-lg"></i> Add Stock</a>{% endif %}
+        {% if current_user.role != 'security' %}<a href="{{ url_for('eggs.collect') }}" class="btn btn-primary-ui-outline">Daily Collection</a>{% endif %}
         <a href="{{ url_for('eggs.collections') }}" class="btn btn-soft">History</a>
     </div>
 </div>
@@ -16,7 +16,7 @@
 <div class="card-ui">
 <table class="table table-ui mb-0 align-middle">
 <thead>
-<tr><th>Type</th><th>Grade</th><th>Crates</th><th>Loose</th><th>Total eggs</th><th>Status</th><th></th></tr>
+<tr><th>Type</th><th>Grade</th><th>Crates</th><th>Loose</th><th>Total eggs</th><th>Status</th>{% if current_user.role in ['supervisor','admin'] %}<th></th>{% endif %}</tr>
 </thead>
 <tbody>
 {% for e in items %}
@@ -27,13 +27,13 @@
     <td>{{ e.loose_eggs }}</td>
     <td class="fw-bold">{{ e.total_eggs }}</td>
     <td><span class="pill pill-green">{{ e.status }}</span></td>
-    <td class="text-end text-nowrap">
+    {% if current_user.role in ['supervisor','admin'] %}<td class="text-end text-nowrap">
         <a href="{{ url_for('eggs.edit_stock', item_id=e.id) }}" class="btn btn-sm btn-ghost">Edit</a>
         <form method="post" action="{{ url_for('eggs.delete_stock', item_id=e.id) }}" class="d-inline"
               onsubmit="return confirm('Delete this stock entry?');">
             <button type="submit" class="btn btn-sm btn-ghost text-danger">Delete</button>
         </form>
-    </td>
+    </td>{% endif %}
 </tr>
 {% endfor %}
 </tbody>
@@ -44,7 +44,7 @@
     <div class="empty-icon">🥚</div>
     <h5>No egg stock entries</h5>
     <p class="text-muted">Add stock or record daily collections.</p>
-    <a href="{{ url_for('eggs.add_stock') }}" class="btn btn-primary-ui">Add Stock</a>
+    {% if current_user.role in ['supervisor','admin'] %}<a href="{{ url_for('eggs.add_stock') }}" class="btn btn-primary-ui">Add Stock</a>{% endif %}
 </div>
 {% endif %}
 {% endblock %}

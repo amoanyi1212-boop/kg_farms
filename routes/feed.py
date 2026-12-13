@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from database import db
 from models import FeedInventory, FeedLog
+from utils.permissions import worker_required, supervisor_required
 from datetime import datetime, date
 
 feed_bp = Blueprint('feed', __name__, url_prefix='/feed')
@@ -18,6 +19,7 @@ def _parse_date(val, default=None):
 
 @feed_bp.route('/')
 @login_required
+@worker_required
 def inventory():
     items = FeedInventory.query.order_by(FeedInventory.feed_name).all()
     return render_template('feed/inventory.html', items=items)
@@ -25,6 +27,7 @@ def inventory():
 
 @feed_bp.route('/add', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def add():
     if request.method == 'POST':
         f = FeedInventory(
@@ -47,6 +50,7 @@ def add():
 
 @feed_bp.route('/<int:item_id>/edit', methods=['GET', 'POST'])
 @login_required
+@supervisor_required
 def edit(item_id):
     item = FeedInventory.query.get_or_404(item_id)
     if request.method == 'POST':
@@ -67,6 +71,7 @@ def edit(item_id):
 
 @feed_bp.route('/<int:item_id>/delete', methods=['POST'])
 @login_required
+@supervisor_required
 def delete(item_id):
     item = FeedInventory.query.get_or_404(item_id)
     name = item.feed_name
@@ -78,6 +83,7 @@ def delete(item_id):
 
 @feed_bp.route('/log', methods=['GET', 'POST'])
 @login_required
+@worker_required
 def log():
     feeds = FeedInventory.query.order_by(FeedInventory.feed_name).all()
     if request.method == 'POST':
@@ -104,6 +110,7 @@ def log():
 
 @feed_bp.route('/logs')
 @login_required
+@worker_required
 def log_list():
     items = FeedLog.query.order_by(FeedLog.date_given.desc()).limit(50).all()
     return render_template('feed/logs.html', items=items)

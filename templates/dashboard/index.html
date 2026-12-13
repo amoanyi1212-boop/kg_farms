@@ -3,154 +3,32 @@
 {% block page_title %}Dashboard{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div>
-        <h1 class="page-title">Good day, {{ current_user.full_name.split()[0] }}</h1>
-        <p class="page-sub mb-0">{{ today.strftime('%A, %d %B %Y') }} · farm overview</p>
-    </div>
-    <div class="d-flex gap-2">
-        <a href="{{ url_for('logbook.new') }}" class="btn btn-primary-ui"><i class="bi bi-journal-plus"></i> Daily log</a>
-        <a href="{{ url_for('eggs.collect') }}" class="btn btn-soft">Record eggs</a>
-    </div>
+    <div><h1 class="page-title">Good day, {{ current_user.full_name.split()[0] }}</h1><p class="page-sub mb-0">{{ today.strftime('%A, %d %B %Y') }} · farm overview</p></div>
+    {% if current_user.role != 'security' %}<div class="d-flex gap-2"><a href="{{ url_for('logbook.new') }}" class="btn btn-primary-ui"><i class="bi bi-journal-plus"></i> Daily log</a><a href="{{ url_for('eggs.collect') }}" class="btn btn-soft">Record eggs</a></div>{% endif %}
 </div>
-
 <div class="row g-3 mb-3">
-    <div class="col-6 col-lg-3">
-        <div class="kpi">
-            <div class="d-flex justify-content-between">
-                <div>
-                    <div class="kpi-label">Live birds</div>
-                    <div class="kpi-value">{{ "{:,}".format(total_birds) }}</div>
-                </div>
-                <div class="kpi-icon" style="background:#ccfbf1;color:#0f766e"><i class="bi bi-egg-fried"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="kpi">
-            <div class="d-flex justify-content-between">
-                <div>
-                    <div class="kpi-label">Eggs this month</div>
-                    <div class="kpi-value">{{ "{:,}".format(month_eggs) }}</div>
-                </div>
-                <div class="kpi-icon" style="background:#fef3c7;color:#b45309"><i class="bi bi-egg"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="kpi">
-            <div class="d-flex justify-content-between">
-                <div>
-                    <div class="kpi-label">Revenue (month)</div>
-                    <div class="kpi-value" style="font-size:1.25rem">{{ month_revenue|currency }}</div>
-                </div>
-                <div class="kpi-icon" style="background:#dcfce7;color:#166534"><i class="bi bi-cash-stack"></i></div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-lg-3">
-        <div class="kpi">
-            <div class="d-flex justify-content-between">
-                <div>
-                    <div class="kpi-label">Profit (month)</div>
-                    <div class="kpi-value" style="font-size:1.25rem;color:{% if month_profit >= 0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div>
-                </div>
-                <div class="kpi-icon" style="background:#e0e7ff;color:#4338ca"><i class="bi bi-graph-up-arrow"></i></div>
-            </div>
-        </div>
-    </div>
+    {% if current_user.role != 'security' %}<div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-label">Live birds</div><div class="kpi-value">{{ "{:,}".format(total_birds) }}</div></div></div>{% endif %}
+    <div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-label">Eggs this month</div><div class="kpi-value">{{ "{:,}".format(month_eggs) }}</div></div></div>
+    {% if current_user.role in ['supervisor','admin'] %}<div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-label">Revenue (month)</div><div class="kpi-value" style="font-size:1.25rem">{{ month_revenue|currency }}</div></div></div><div class="col-6 col-lg-3"><div class="kpi"><div class="kpi-label">Profit (month)</div><div class="kpi-value" style="font-size:1.25rem;color:{% if month_profit >= 0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div></div></div>{% endif %}
 </div>
-
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Livestock</div><div class="kpi-value" style="font-size:1.25rem">{{ total_livestock }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Deaths (month)</div><div class="kpi-value" style="font-size:1.25rem;color:#dc2626">{{ month_deaths }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Expenses (month)</div><div class="kpi-value" style="font-size:1.15rem">{{ month_expenses|currency }}</div></div></div>
-    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Low feed alerts</div><div class="kpi-value" style="font-size:1.25rem;color:{% if low_feed %}#d97706{% else %}#059669{% endif %}">{{ low_feed }}</div></div></div>
+    {% if current_user.role in ['supervisor','admin'] %}<div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Livestock</div><div class="kpi-value">{{ total_livestock }}</div></div></div>{% endif %}
+    <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Deaths (month)</div><div class="kpi-value text-danger">{{ month_deaths }}</div></div></div>
+    {% if current_user.role in ['supervisor','admin'] %}<div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Expenses (month)</div><div class="kpi-value" style="font-size:1.15rem">{{ month_expenses|currency }}</div></div></div>{% endif %}
+    {% if current_user.role != 'security' %}<div class="col-6 col-md-3"><div class="kpi"><div class="kpi-label">Low feed alerts</div><div class="kpi-value">{{ low_feed }}</div></div></div>{% endif %}
 </div>
-
 <div class="row g-3 mb-4">
-    <div class="col-lg-6">
-        <div class="card-ui h-100">
-            <div class="card-hd">Egg collection · 7 days</div>
-            <div class="card-bd"><canvas id="eggChart" height="170"></canvas></div>
-        </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card-ui h-100">
-            <div class="card-hd">Sales · 7 days</div>
-            <div class="card-bd"><canvas id="salesChart" height="170"></canvas></div>
-        </div>
-    </div>
+    <div class="col-lg-6"><div class="card-ui h-100"><div class="card-hd">Egg collection · 7 days</div><div class="card-bd"><canvas id="eggChart" height="170"></canvas></div></div></div>
+    {% if current_user.role in ['supervisor','admin'] %}<div class="col-lg-6"><div class="card-ui h-100"><div class="card-hd">Sales · 7 days</div><div class="card-bd"><canvas id="salesChart" height="170"></canvas></div></div></div>{% endif %}
 </div>
-
 <div class="row g-3">
-    <div class="col-lg-6">
-        <div class="card-ui">
-            <div class="card-hd">
-                <span>Recent logs</span>
-                <a href="{{ url_for('logbook.index') }}" class="btn-link-ui">View all</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-ui mb-0">
-                    <thead><tr><th>Date</th><th>Eggs</th><th>Deaths</th><th></th></tr></thead>
-                    <tbody>
-                    {% for e in recent_logs %}
-                    <tr>
-                        <td>{{ e.log_date.strftime('%d %b') }}</td>
-                        <td>{{ e.total_eggs or 0 }}</td>
-                        <td>{{ e.bird_deaths or 0 }}</td>
-                        <td><a class="btn-link-ui" href="{{ url_for('logbook.view', entry_id=e.id) }}">Open</a></td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="4" class="text-center text-muted py-4">No logs yet</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-    <div class="col-lg-6">
-        <div class="card-ui">
-            <div class="card-hd">
-                <span>Recent sales</span>
-                <a href="{{ url_for('sales.history') }}" class="btn-link-ui">View all</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-ui mb-0">
-                    <thead><tr><th>Date</th><th>Item</th><th>Amount</th></tr></thead>
-                    <tbody>
-                    {% for s in recent_sales %}
-                    <tr>
-                        <td>{{ s.sale_date.strftime('%d %b') }}</td>
-                        <td>{{ s.item_description[:28] }}</td>
-                        <td class="fw-semibold">{{ s.final_amount|currency2 }}</td>
-                    </tr>
-                    {% else %}
-                    <tr><td colspan="3" class="text-center text-muted py-4">No sales yet</td></tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
+    {% if current_user.role != 'security' %}<div class="col-lg-6"><div class="card-ui"><div class="card-hd"><span>Recent logs</span><a href="{{ url_for('logbook.index') }}" class="btn-link-ui">View all</a></div><div class="table-responsive"><table class="table table-ui mb-0"><thead><tr><th>Date</th><th>Eggs</th><th>Deaths</th><th></th></tr></thead><tbody>{% for e in recent_logs %}<tr><td>{{ e.log_date.strftime('%d %b') }}</td><td>{{ e.total_eggs or 0 }}</td><td>{{ e.bird_deaths or 0 }}</td><td><a class="btn-link-ui" href="{{ url_for('logbook.view', entry_id=e.id) }}">Open</a></td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted py-4">No logs yet</td></tr>{% endfor %}</tbody></table></div></div></div>{% endif %}
+    {% if current_user.role in ['supervisor','admin'] %}<div class="col-lg-6"><div class="card-ui"><div class="card-hd"><span>Recent sales</span><a href="{{ url_for('sales.history') }}" class="btn-link-ui">View all</a></div><div class="table-responsive"><table class="table table-ui mb-0"><thead><tr><th>Date</th><th>Item</th><th>Amount</th></tr></thead><tbody>{% for s in recent_sales %}<tr><td>{{ s.sale_date.strftime('%d %b') }}</td><td>{{ s.item_description[:28] }}</td><td class="fw-semibold">{{ s.final_amount|currency2 }}</td></tr>{% else %}<tr><td colspan="3" class="text-center text-muted py-4">No sales yet</td></tr>{% endfor %}</tbody></table></div></div></div>{% endif %}
 </div>
 {% endblock %}
 {% block extra_js %}
 <script>
-new Chart(document.getElementById('eggChart'), {
-  type: 'bar',
-  data: {
-    labels: {{ egg_labels|tojson }},
-    datasets: [{ data: {{ egg_data|tojson }}, backgroundColor: 'rgba(15,118,110,.8)', borderRadius: 8, borderSkipped: false }]
-  },
-  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
-});
-new Chart(document.getElementById('salesChart'), {
-  type: 'line',
-  data: {
-    labels: {{ sales_labels|tojson }},
-    datasets: [{ data: {{ sales_data|tojson }}, borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,.1)', fill: true, tension: .35, pointRadius: 4, pointBackgroundColor: '#0f766e' }]
-  },
-  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#f1f5f9' } }, x: { grid: { display: false } } } }
-});
+new Chart(document.getElementById('eggChart'), {type:'bar',data:{labels:{{ egg_labels|tojson }},datasets:[{data:{{ egg_data|tojson }},backgroundColor:'rgba(15,118,110,.8)',borderRadius:8,borderSkipped:false}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});
+{% if current_user.role in ['supervisor','admin'] %}new Chart(document.getElementById('salesChart'), {type:'line',data:{labels:{{ sales_labels|tojson }},datasets:[{data:{{ sales_data|tojson }},borderColor:'#0f766e',backgroundColor:'rgba(15,118,110,.1)',fill:true,tension:.35,pointRadius:4,pointBackgroundColor:'#0f766e'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'#f1f5f9'}},x:{grid:{display:false}}}}});{% endif %}
 </script>
 {% endblock %}
