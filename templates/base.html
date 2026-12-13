@@ -6,7 +6,7 @@
     <title>{% block title %}K&G Farms{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <style>
         :root {
@@ -406,94 +406,106 @@
             75% { transform: rotate(6deg); }
         }
         .logo-mark { animation: wiggle 2.5s ease-in-out infinite; animation-delay: 1s; }
+
+        /* Clean blue farm dashboard refresh */
+        :root {
+            --primary: #1764c0; --primary-hover: #0e4fa3; --primary-soft: #e8f1ff;
+            --primary-ring: rgba(23,100,192,.16); --sun: #f7b928; --sun-soft: #fff4d6;
+            --ink: #132a4a; --muted: #64748b; --line: #e6ebf2; --bg: #f3f6fa;
+            --card: #fff; --radius: 20px; --radius-sm: 12px;
+            --shadow: 0 5px 18px rgba(25,48,78,.07); --shadow-hover: 0 10px 26px rgba(25,48,78,.11);
+        }
+        body { font-family: Inter, system-ui, sans-serif; background: #f3f6fa; background-image: none; color: var(--ink); }
+        .shell { margin: 0; min-height: 100vh; }
+        .topbar {
+            position: sticky; top: 10px; z-index: 1040; min-height: 68px; height: auto;
+            margin: 10px 16px 0; padding: 8px 14px; gap: 16px; flex-wrap: nowrap;
+            border: 1px solid rgba(255,255,255,.22); border-radius: 28px;
+            background: linear-gradient(105deg,#1456ad,#1970d5); color: #fff;
+            box-shadow: 0 10px 24px rgba(24,83,157,.22); backdrop-filter: blur(16px);
+        }
+        .top-brand { display:flex; align-items:center; gap:10px; color:#fff; text-decoration:none; flex:0 0 auto; }
+        .top-brand-mark { width:44px; height:44px; display:grid; place-items:center; border-radius:14px; background:#fff; color:#175db8; font-size:1.35rem; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+        .top-brand-name { font-size:1rem; font-weight:900; letter-spacing:.01em; line-height:1.05; white-space:nowrap; }
+        .top-brand-name small { display:block; margin-top:4px; font-size:.58rem; font-weight:700; letter-spacing:.12em; opacity:.76; }
+        .app-navbar { min-width:0; flex:1; align-items:center; justify-content:space-between; gap:12px; }
+        .main-nav { display:flex; align-items:center; gap:4px; min-width:0; }
+        .app-nav-link { display:flex; align-items:center; gap:7px; padding:10px 12px; border:0; border-radius:999px; color:rgba(255,255,255,.88); background:transparent; text-decoration:none; white-space:nowrap; font-size:.84rem; font-weight:800; transition:background .15s,color .15s; }
+        .app-nav-link i { font-size:1rem; }
+        .app-nav-link:hover,.app-nav-link:focus,.app-nav-link.active { background:rgba(255,255,255,.19); color:#fff; }
+        .nav-dropdown .dropdown-menu { min-width:220px; padding:8px; border:1px solid #e8edf5; border-radius:16px; box-shadow:0 14px 34px rgba(16,38,70,.16); }
+        .nav-dropdown .dropdown-item { padding:9px 11px; border-radius:10px; color:#243b59; font-size:.88rem; font-weight:700; }
+        .nav-dropdown .dropdown-item:hover,.nav-dropdown .dropdown-item.active { color:#155cba; background:#edf4ff; }
+        .account-chip { display:flex; align-items:center; gap:9px; padding:5px 8px 5px 5px; border:1px solid rgba(255,255,255,.25); border-radius:999px; color:#fff; text-decoration:none; white-space:nowrap; background:rgba(255,255,255,.1); }
+        .account-avatar { display:grid; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff; color:#155cba; font-weight:900; }
+        .account-meta { line-height:1.05; font-size:.78rem; font-weight:800; }
+        .account-meta small { display:block; margin-top:4px; font-size:.65rem; font-weight:700; opacity:.74; text-transform:capitalize; }
+        .navbar-toggler { color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:12px; padding:7px 10px; box-shadow:none!important; }
+        .navbar-toggler-icon { filter:brightness(0) invert(1); }
+        .page { width:100%; max-width:1680px; margin:0 auto; padding:1.35rem 1.5rem 3rem; }
+        .page-title { color:#132a4a; font-size:1.55rem; letter-spacing:-.025em; }
+        .page-sub,.page-subtitle { color:#6c7d93; font-weight:500; }
+        .card-ui,.kpi,.stat-card,.item-card { border:1px solid #e9edf3; border-radius:22px; box-shadow:var(--shadow); }
+        .card-ui:hover,.kpi:hover,.stat-card:hover,.item-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-hover); }
+        .card-ui .card-hd,.card-ui .card-header { padding:1rem 1.2rem; border-bottom:1px solid #edf0f5; background:#fff; color:#193455; }
+        .card-ui .card-bd,.card-ui .card-body { padding:1.2rem; }
+        .kpi,.stat-card { padding:1.15rem 1.2rem; }
+        .kpi::after,.stat-card::after { display:none; }
+        .kpi-label,.stat-card .label { color:#6d7e94; font-size:.69rem; letter-spacing:.08em; }
+        .kpi-value,.stat-card .value { color:#142d4d; font-size:1.65rem; }
+        .btn-primary-ui { color:#fff; border:0; border-radius:999px; padding:.62rem 1.1rem; background:linear-gradient(135deg,#1764c0,#2679df); box-shadow:0 5px 12px rgba(23,100,192,.2); }
+        .btn-primary-ui:hover { color:#fff; background:linear-gradient(135deg,#0e4fa3,#1764c0); box-shadow:0 7px 16px rgba(23,100,192,.25); }
+        .btn-primary-ui-outline,.btn-soft { border-radius:999px; box-shadow:none; }
+        .btn-primary-ui-outline { color:#155cba; border:1px solid #cfe0f6; background:#f6faff; }
+        .btn-primary-ui-outline:hover { color:#0e4fa3; background:#eaf3ff; border-color:#b7d0ef; }
+        .btn-soft { border:1px solid #e2e8f0; background:#fff; color:#314963; }
+        .form-control,.form-select { border:1px solid #dce4ee; border-radius:11px; font-weight:500; }
+        .form-control:focus,.form-select:focus { border-color:#6ba4e8; box-shadow:0 0 0 3px rgba(23,100,192,.13); }
+        .table-ui thead th { background:#f7f9fc; border-bottom:1px solid #e7edf4; color:#6b7b90; }
+        .table-ui tbody td { border-color:#edf1f5; font-weight:600; }
+        .pill { border-width:1px; }
+        .callout { border:1px solid #cfe0f6; border-radius:14px; background:#edf5ff; color:#234d7a; }
+        .alert { border-width:1px; box-shadow:none; }
+        .empty { border:1px dashed #d3dce7; border-radius:20px; background:#fff; }
+        @media (max-width:1199.98px) {
+            .topbar { top:8px; margin:8px 10px 0; border-radius:22px; flex-wrap:wrap; }
+            .app-navbar { flex-basis:100%; padding:8px 2px 4px; }
+            .main-nav { align-items:stretch; flex-direction:column; width:100%; }
+            .app-nav-link { width:100%; justify-content:flex-start; border-radius:12px; }
+            .nav-dropdown .dropdown-menu { position:static!important; float:none; width:100%; margin:3px 0 8px; border:0; box-shadow:none; background:rgba(255,255,255,.96); }
+            .account-chip { width:max-content; margin-top:7px; }
+        }
+        @media (max-width:575.98px) {
+            .top-brand-name { font-size:.9rem; }
+            .top-brand-mark { width:40px; height:40px; }
+            .page { padding:1rem .85rem 2rem; }
+            .page-title { font-size:1.3rem; }
+            .kpi,.stat-card { padding:1rem; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 {% if current_user.is_authenticated %}
-<div class="scrim" id="scrim" onclick="toggleNav()"></div>
-<aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">
-        <a class="logo" href="{{ url_for('dashboard.index') }}">
-            <div class="logo-mark">🐔</div>
-            <div>
-                <h1>K&amp;G Farms</h1>
-                <p>Farm HQ</p>
-            </div>
-        </a>
+<header class="topbar navbar navbar-expand-xl">
+    <a class="top-brand" href="{{ url_for('dashboard.index') }}"><span class="top-brand-mark"><i class="bi bi-egg-fried"></i></span><span class="top-brand-name">K&amp;G FARMS<small>FARM MANAGEMENT</small></span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#appNavbar" aria-controls="appNavbar" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse app-navbar" id="appNavbar">
+        <nav class="main-nav">
+            <a class="app-nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+            {% if current_user.role != 'security' %}<div class="dropdown nav-dropdown"><button class="app-nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('eggs.') or request.endpoint.startswith('feed.') or (request.endpoint.startswith('inventory.') and ('poultry' in request.endpoint or 'livestock' in request.endpoint or 'mortality' in request.endpoint))) %}active{% endif %}" data-bs-toggle="dropdown"><i class="bi bi-box-seam"></i> Operations</button><ul class="dropdown-menu">
+                {% if current_user.role in ['supervisor','admin'] %}<li><a class="dropdown-item" href="{{ url_for('inventory.poultry') }}"><i class="bi bi-egg-fried me-2"></i>Poultry</a></li><li><a class="dropdown-item" href="{{ url_for('inventory.livestock') }}"><i class="bi bi-heart-pulse me-2"></i>Livestock</a></li>{% endif %}
+                <li><a class="dropdown-item" href="{{ url_for('eggs.inventory') }}"><i class="bi bi-egg me-2"></i>Eggs & collections</a></li><li><a class="dropdown-item" href="{{ url_for('feed.inventory') }}"><i class="bi bi-basket2 me-2"></i>Feed stock</a></li><li><a class="dropdown-item" href="{{ url_for('inventory.mortality') }}"><i class="bi bi-clipboard2-pulse me-2"></i>Mortality log</a></li>
+            </ul></div>{% else %}<a class="app-nav-link {% if request.endpoint and 'mortality' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.mortality') }}"><i class="bi bi-clipboard2-pulse"></i> Mortality</a>{% endif %}
+            {% if current_user.role in ['supervisor','admin'] %}<div class="dropdown nav-dropdown"><button class="app-nav-link dropdown-toggle {% if request.endpoint and (request.endpoint.startswith('sales.') or request.endpoint.startswith('reports.')) %}active{% endif %}" data-bs-toggle="dropdown"><i class="bi bi-graph-up"></i> Finance</button><ul class="dropdown-menu"><li><a class="dropdown-item" href="{{ url_for('sales.history') }}"><i class="bi bi-cash-stack me-2"></i>Sales</a></li><li><a class="dropdown-item" href="{{ url_for('sales.expenses') }}"><i class="bi bi-receipt me-2"></i>Expenses</a></li><li><a class="dropdown-item" href="{{ url_for('reports.summary') }}"><i class="bi bi-bar-chart me-2"></i>Reports</a></li></ul></div>{% endif %}
+            {% if current_user.role != 'security' %}<a class="app-nav-link {% if request.endpoint and request.endpoint.startswith('logbook.') %}active{% endif %}" href="{{ url_for('logbook.index') }}"><i class="bi bi-journal-text"></i> Daily log</a>{% endif %}
+            {% if current_user.role in ['supervisor','admin'] %}<div class="dropdown nav-dropdown"><button class="app-nav-link dropdown-toggle {% if request.endpoint and request.endpoint.startswith('shop.') %}active{% endif %}" data-bs-toggle="dropdown"><i class="bi bi-shop"></i> Shop</button><ul class="dropdown-menu"><li><a class="dropdown-item" href="{{ url_for('shop.manage_orders') }}"><i class="bi bi-bag-check me-2"></i>Orders</a></li><li><a class="dropdown-item" href="{{ url_for('shop.home') }}" target="_blank"><i class="bi bi-box-arrow-up-right me-2"></i>Public shop</a></li></ul></div>{% endif %}
+            {% if current_user.is_admin() %}<a class="app-nav-link {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Users</a>{% endif %}
+        </nav>
+        <div class="dropdown"><button class="account-chip" data-bs-toggle="dropdown"><span class="account-avatar">{{ current_user.full_name[0]|upper }}</span><span class="account-meta">{{ current_user.full_name }}<small>{{ current_user.role }}</small></span><i class="bi bi-chevron-down ms-1"></i></button><ul class="dropdown-menu dropdown-menu-end"><li><span class="dropdown-item-text small text-muted">Signed in as {{ current_user.username }}</span></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Log out</a></li></ul></div>
     </div>
-    <nav class="sidebar-nav">
-        <a class="nav-item {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
-            <i class="bi bi-grid-1x2"></i> Dashboard
-        </a>
-        <div class="nav-label">Operations</div>
-        {% if current_user.role in ['supervisor','admin'] %}<a class="nav-item {% if request.endpoint and 'poultry' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.poultry') }}">
-            <i class="bi bi-egg-fried"></i> Poultry
-        </a>
-        <a class="nav-item {% if request.endpoint and 'livestock' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.livestock') }}">
-            <i class="bi bi-heart-pulse"></i> Livestock
-        </a>{% endif %}
-        {% if current_user.role != 'security' %}
-        <a class="nav-item {% if request.endpoint and request.endpoint.startswith('eggs.') %}active{% endif %}" href="{{ url_for('eggs.inventory') }}">
-            <i class="bi bi-egg"></i> Eggs
-        </a>
-        <a class="nav-item {% if request.endpoint and request.endpoint.startswith('feed.') %}active{% endif %}" href="{{ url_for('feed.inventory') }}">
-            <i class="bi bi-basket2"></i> Feed
-        </a>{% endif %}
-        <a class="nav-item {% if request.endpoint and 'mortality' in request.endpoint %}active{% endif %}" href="{{ url_for('inventory.mortality') }}">
-            <i class="bi bi-clipboard2-pulse"></i> Mortality
-        </a>
-        {% if current_user.role in ['supervisor','admin'] %}<div class="nav-label">Finance</div>
-        <a class="nav-item {% if request.endpoint and request.endpoint.startswith('sales.') and 'expense' not in request.endpoint %}active{% endif %}" href="{{ url_for('sales.history') }}">
-            <i class="bi bi-cash-stack"></i> Sales
-        </a>
-        <a class="nav-item {% if request.endpoint and 'expense' in request.endpoint|default('') %}active{% endif %}" href="{{ url_for('sales.expenses') }}">
-            <i class="bi bi-receipt"></i> Expenses
-        </a>{% endif %}
-        <div class="nav-label">Records</div>
-        {% if current_user.role != 'security' %}
-        <a class="nav-item {% if request.endpoint and request.endpoint.startswith('logbook.') %}active{% endif %}" href="{{ url_for('logbook.index') }}">
-            <i class="bi bi-journal-text"></i> Daily Logbook
-        </a>
-        {% endif %}
-        {% if current_user.role in ['supervisor','admin'] %}<a class="nav-item {% if request.endpoint and request.endpoint.startswith('reports.') %}active{% endif %}" href="{{ url_for('reports.summary') }}">
-            <i class="bi bi-bar-chart"></i> Reports
-        </a>{% endif %}
-        {% if current_user.role in ['supervisor','admin'] %}
-        <div class="nav-label">Shop</div>
-        <a class="nav-item" href="{{ url_for('shop.manage_orders') }}">
-            <i class="bi bi-bag-check"></i> Orders
-        </a>
-        <a class="nav-item" href="{{ url_for('shop.home') }}" target="_blank">
-            <i class="bi bi-box-arrow-up-right"></i> Public shop
-        </a>
-        {% endif %}
-        {% if current_user.is_admin() %}
-        <div class="nav-label">Admin</div>
-        <a class="nav-item {% if request.endpoint and request.endpoint.startswith('admin.') %}active{% endif %}" href="{{ url_for('admin.users') }}">
-            <i class="bi bi-people"></i> Users
-        </a>
-        {% endif %}
-    </nav>
-</aside>
-
+</header>
 <div class="shell">
-    <header class="topbar">
-        <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-soft d-lg-none py-1 px-2" onclick="toggleNav()" type="button" aria-label="Menu">
-                <i class="bi bi-list fs-5"></i>
-            </button>
-            <span class="topbar-title d-none d-md-inline">{% block page_title %}Overview{% endblock %}</span>
-        </div>
-        <div class="user-chip">
-            <div class="meta d-none d-sm-block text-end">
-                <strong>{{ current_user.full_name }}</strong>
-                <span>{{ current_user.role }}</span>
-            </div>
-            <div class="avatar">{{ current_user.full_name[0]|upper }}</div>
-            <a href="{{ url_for('auth.logout') }}" class="btn btn-soft btn-sm ms-1">Logout</a>
-        </div>
-    </header>
     <main class="page fade-in">
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -512,21 +524,6 @@
 {% block public_content %}{% endblock %}
 {% endif %}
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-function toggleNav(){
-  document.getElementById('sidebar').classList.toggle('open');
-  document.getElementById('scrim').classList.toggle('show');
-}
-// Close sidebar when a nav link is tapped on mobile
-document.querySelectorAll('.nav-item').forEach(function(el){
-  el.addEventListener('click', function(){
-    if (window.innerWidth < 992) {
-      document.getElementById('sidebar').classList.remove('open');
-      document.getElementById('scrim').classList.remove('show');
-    }
-  });
-});
-</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>
