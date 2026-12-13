@@ -493,6 +493,49 @@
             .page-title { font-size:1.3rem; }
             .kpi,.stat-card { padding:1rem; }
         }
+        /* K&G Farms visual system: deep farm green, warm cream and harvest gold. */
+        :root { --primary:#176b35; --primary-hover:#105328; --primary-soft:#edf6e9; --sun:#e7b72f; --ink:#1e3526; --muted:#6b7a6d; --line:#e5e9df; --bg:#f7f8f1; --card:#fff; --shadow:0 8px 24px rgba(27,57,35,.065); --shadow-hover:0 12px 30px rgba(27,57,35,.11); }
+        body { color:var(--ink); background-color:#f7f8f1; background-image:radial-gradient(ellipse at 4% 0%,rgba(231,183,47,.09),transparent 34%),radial-gradient(ellipse at 100% 12%,rgba(23,107,53,.055),transparent 32%); font-family:'Inter',system-ui,sans-serif; }
+        .topbar { background:linear-gradient(105deg,#104a27 0%,#176b35 56%,#207b3e 100%); border:0; border-bottom:3px solid #e7b72f; border-radius:0 0 20px 20px; box-shadow:0 8px 24px rgba(16,74,39,.2); }
+        .top-brand { text-decoration:none; color:#fff; }
+        .top-brand-name { color:#fff; letter-spacing:.035em; }
+        .top-brand-name small { color:rgba(255,255,255,.69); }
+        .top-brand-mark { color:#17542b; background:linear-gradient(145deg,#ffe89a,#e7b72f); border:2px solid rgba(255,255,255,.7); box-shadow:0 3px 0 rgba(0,0,0,.13); }
+        .app-nav-link { color:rgba(255,255,255,.9); }
+        .app-nav-link:hover,.app-nav-link:focus,.app-nav-link.active { color:#fff8dc; background:rgba(255,255,255,.14); }
+        .account-chip { border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.12); }
+        .page { max-width:1600px; padding-top:1.6rem; }
+        .page-header { margin-bottom:1.4rem; }
+        .page-title { color:#1e3928; font-weight:800; }
+        .page-sub,.page-subtitle { color:#718075; }
+        .card-ui,.kpi,.stat-card,.item-card { border:1px solid #e6eadf; border-radius:20px; box-shadow:var(--shadow); }
+        .card-ui:hover,.kpi:hover,.stat-card:hover,.item-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-hover); }
+        .card-ui .card-hd,.card-ui .card-header { background:#fff; color:#264530; border-bottom:1px solid #edf0e8; }
+        .kpi,.stat-card { background:linear-gradient(145deg,#fff 65%,#fbfcf7); }
+        .kpi-label,.stat-card .label { color:#758477; }
+        .kpi-value,.stat-card .value { color:#1d3a28; }
+        .btn-primary-ui { color:white; background:linear-gradient(135deg,#176b35,#258343); border-radius:999px; box-shadow:0 4px 10px rgba(23,107,53,.2); }
+        .btn-primary-ui:hover { color:#fff; background:linear-gradient(135deg,#105328,#176b35); box-shadow:0 7px 16px rgba(23,107,53,.24); }
+        .btn-primary-ui-outline { color:#176b35; border:1px solid #d8e6d2; border-radius:999px; background:#f8fcf5; box-shadow:none; }
+        .btn-primary-ui-outline:hover { color:#105328; background:#edf6e9; border-color:#b8d4af; }
+        .btn-soft { color:#35543c; border:1px solid #e2e9dd; border-radius:999px; background:#fff; box-shadow:none; }
+        .btn-soft:hover { color:#176b35; border-color:#b8d4af; background:#f5faf2; box-shadow:0 4px 12px rgba(23,107,53,.08); }
+        .form-control,.form-select { color:#263d2d; border:1px solid #dce5d8; border-radius:11px; background-color:#fff; font-weight:500; }
+        .form-control:focus,.form-select:focus { border-color:#78aa7a; box-shadow:0 0 0 3px rgba(23,107,53,.12); }
+        .form-label { color:#35513b; font-weight:700; }
+        .table-ui { min-width:640px; }
+        .table-ui thead th { background:#f5f8f1; color:#748276; border-bottom:1px solid #e4eade; }
+        .table-ui tbody td { border-color:#edf0e9; color:#314638; }
+        .table-ui tbody tr:hover { background:#f6faf2; }
+        .table-responsive { border-radius:0 0 20px 20px; }
+        .empty { border:1px dashed #cbd8c6; border-radius:20px; background:rgba(255,255,255,.8); }
+        .callout { color:#315d38; border:1px solid #d8e8d3; background:#f1f8ed; }
+        .alert { border-radius:14px; box-shadow:0 4px 12px rgba(25,48,35,.04); }
+        .pill-blue { color:#176b35; border-color:#d0e4c8; background:#edf6e9; }
+        .text-primary { color:#176b35!important; }
+        @media(max-width:1199.98px) { .topbar { border-radius:0 0 18px 18px; } }
+        @media(max-width:575.98px) { .page { padding:1.1rem .85rem 2.2rem; } .table-ui { min-width:580px; } }
+        @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
