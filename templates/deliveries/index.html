@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Egg delivery schedule – K&G Farms{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div><h1 class="page-title"><i class="bi bi-truck me-2" style="color:#176b35"></i>Egg delivery schedule</h1><p class="page-sub mb-0">Known customers, recurring deliveries, and due dates.</p></div>
+    {% if can_manage %}<a class="btn btn-primary-ui" href="{{ url_for('deliveries.add') }}"><i class="bi bi-plus-lg me-1"></i>Schedule delivery</a>{% endif %}
+</div>
+
+<div class="callout mb-4"><i class="bi bi-bell me-2"></i>Due and overdue schedules appear here and on the dashboard. Staff see reminders when they sign in; this version does not send text or WhatsApp messages automatically.</div>
+
+<div class="card-ui mb-4"><div class="card-hd"><span><i class="bi bi-calendar2-check me-2 text-primary"></i>Active schedules</span><span class="pill pill-blue">{{ schedules|length }} active</span></div>
+{% if schedules %}<div class="table-responsive"><table class="table table-ui align-middle mb-0"><thead><tr><th>Due</th><th>Customer</th><th>Delivery details</th><th>Crates</th><th>Repeat</th><th>Action</th></tr></thead><tbody>
+{% for item in schedules %}<tr>
+    <td>{% if item.next_due < today %}<span class="pill pill-red">Overdue</span><div class="small mt-1">{{ item.next_due.strftime('%d %b %Y') }}</div>{% elif item.next_due == today %}<span class="pill pill-amber">Due today</span><div class="small mt-1">{{ item.next_due.strftime('%d %b %Y') }}</div>{% else %}<strong>{{ item.next_due.strftime('%d %b %Y') }}</strong>{% endif %}</td>
+    <td><strong>{{ item.customer_name }}</strong><div class="small text-muted">{{ item.customer_phone }}</div></td>
+    <td><div>{{ item.delivery_address or 'Address not specified' }}</div>{% if item.notes %}<div class="small text-muted">{{ item.notes }}</div>{% endif %}</td>
+    <td><strong>{{ '{:g}'.format(item.crates) }}</strong><div class="small text-muted">{{ '{:g}'.format(item.crates * 30) }} eggs</div><div class="small text-muted">{{ (item.crates * item.price_per_crate)|currency2 }}</div></td>
+    <td>{{ {'weekly':'Weekly','fortnightly':'Every 2 weeks','monthly':'Monthly','once':'One-time'}.get(item.recurrence,item.recurrence) }}{% if item.last_delivered %}<div class="small text-muted">Last: {{ item.last_delivered.strftime('%d %b') }}</div>{% endif %}</td>
+    <td class="text-nowrap"><form method="post" action="{{ url_for('deliveries.delivered', item_id=item.id) }}" class="d-inline-flex align-items-center gap-1" onsubmit="return confirm('Mark {{ item.customer_name }}’s delivery as completed today? This will record the egg sale and reduce egg stock.')"><select class="form-select form-select-sm" name="payment_status" aria-label="Payment status" style="width:96px"><option>Unpaid</option><option>Paid</option><option>Partial</option></select><select class="form-select form-select-sm" name="payment_method" aria-label="Payment method" style="width:112px"><option>Credit</option><option>Cash</option><option>Mobile Money</option><option>Bank Transfer</option></select><button class="btn btn-sm btn-primary-ui-outline" title="Mark delivered"><i class="bi bi-check2"></i> Delivered</button></form>{% if can_manage %}<a class="btn btn-sm btn-soft ms-1" href="{{ url_for('deliveries.edit', item_id=item.id) }}" title="Edit schedule"><i class="bi bi-pencil"></i></a>{% endif %}</td>
+</tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty m-3"><div class="empty-icon">🥚</div><h3 class="h5 fw-bold">No active delivery schedules</h3><p class="text-muted mb-0">Add a regular egg customer or resume a paused schedule to see due date reminders.</p></div>{% endif %}</div>
+
+{% if can_manage and paused %}<div class="card-ui mb-4"><div class="card-hd"><span><i class="bi bi-pause-circle me-2 text-muted"></i>Paused schedules</span><span class="pill pill-amber">{{ paused|length }} paused</span></div><div class="table-responsive"><table class="table table-ui mb-0"><thead><tr><th>Customer</th><th>Phone</th><th>Next due</th><th>Repeat</th><th></th></tr></thead><tbody>{% for item in paused %}<tr><td>{{ item.customer_name }}</td><td>{{ item.customer_phone }}</td><td>{{ item.next_due.strftime('%d %b %Y') }}</td><td>{{ item.recurrence|capitalize }}</td><td><a class="btn btn-sm btn-soft" href="{{ url_for('deliveries.edit', item_id=item.id) }}"><i class="bi bi-play-circle me-1"></i>Resume / edit</a></td></tr>{% endfor %}</tbody></table></div></div>{% endif %}
+
+<div class="card-ui"><div class="card-hd"><span><i class="bi bi-clock-history me-2 text-primary"></i>Recent completed deliveries</span></div>
+{% if history %}<div class="table-responsive"><table class="table table-ui mb-0"><thead><tr><th>Date</th><th>Customer</th><th>Phone</th><th>Crates delivered</th><th>Sale total</th><th>Recorded by</th></tr></thead><tbody>{% for record in history %}<tr><td>{{ record.delivery_date.strftime('%d %b %Y') }}</td><td>{{ record.customer_name }}</td><td>{{ record.customer_phone or '—' }}</td><td>{{ '{:g}'.format(record.crates) }}</td><td>{{ record.amount|currency2 }}</td><td>{{ record.user.full_name if record.user else '—' }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="text-muted p-3 mb-0">Completed deliveries will appear here.</p>{% endif %}</div>
+{% endblock %}

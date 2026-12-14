@@ -1,9 +1,9 @@
 from flask import Blueprint, render_template
-from flask_login import login_required
+from flask_login import login_required, current_user
 from datetime import date, timedelta
 from sqlalchemy import func
 from database import db
-from models import Poultry, Livestock, EggCollection, Sale, Expense, MortalityLog, FeedInventory, DailyLogbook
+from models import Poultry, Livestock, EggCollection, Sale, Expense, MortalityLog, FeedInventory, DailyLogbook, ScheduledDelivery
 from utils.stock import egg_stock_summary
 
 dashboard_bp = Blueprint('dashboard', __name__)
@@ -58,6 +58,12 @@ def index():
 
     recent_logs = DailyLogbook.query.order_by(DailyLogbook.log_date.desc()).limit(5).all()
     recent_sales = Sale.query.order_by(Sale.sale_date.desc()).limit(5).all()
+    due_deliveries = []
+    if current_user.role != 'security':
+        due_deliveries = ScheduledDelivery.query.filter(
+            ScheduledDelivery.is_active.is_(True),
+            ScheduledDelivery.next_due <= today + timedelta(days=7)
+        ).order_by(ScheduledDelivery.next_due.asc()).limit(6).all()
 
     return render_template('dashboard/index.html',
         total_birds=total_birds,
@@ -76,4 +82,5 @@ def index():
         sales_data=sales_data,
         recent_logs=recent_logs,
         recent_sales=recent_sales,
+        due_deliveries=due_deliveries,
         today=today)

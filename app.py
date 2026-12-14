@@ -32,6 +32,7 @@ def create_app(config_name=None):
     from routes.reports import reports_bp
     from routes.shop import shop_bp
     from routes.admin import admin_bp
+    from routes.deliveries import deliveries_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -43,6 +44,7 @@ def create_app(config_name=None):
     app.register_blueprint(reports_bp)
     app.register_blueprint(shop_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(deliveries_bp)
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(error):

@@ -7,9 +7,11 @@
         <h1 class="page-title">Reports Summary 📊</h1>
         <p class="page-sub mb-0">All-time and this month at a glance</p>
     </div>
-    <a href="{{ url_for('reports.daily') }}" class="btn btn-primary-ui-outline btn-sm">
-        <i class="bi bi-calendar-day"></i> Daily Report
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('reports.daily') }}" class="btn btn-soft btn-sm"><i class="bi bi-calendar-day me-1"></i>Daily</a>
+        <a href="{{ url_for('reports.download', period='weekly') }}" class="btn btn-primary-ui-outline btn-sm"><i class="bi bi-download me-1"></i>Download weekly</a>
+        <a href="{{ url_for('reports.download', period='monthly') }}" class="btn btn-primary-ui btn-sm"><i class="bi bi-download me-1"></i>Download monthly</a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
@@ -81,4 +83,6 @@
         </div>
     </div>
 </div>
+
+<div class="callout mt-4"><i class="bi bi-info-circle me-2"></i>Downloads include sales, expenses, good egg collections, mortality, and feed usage for the current week (Monday to today) or month (month start to today). CSV files open in Excel and Google Sheets.</div>
 {% endblock %}

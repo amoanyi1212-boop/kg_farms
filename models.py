@@ -288,3 +288,41 @@ class ShopOrder(db.Model):
     notes = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class ScheduledDelivery(db.Model):
+    __tablename__ = 'scheduled_deliveries'
+    id = db.Column(db.Integer, primary_key=True)
+    customer_name = db.Column(db.String(150), nullable=False)
+    customer_phone = db.Column(db.String(30), nullable=False)
+    delivery_address = db.Column(db.String(250))
+    crates = db.Column(db.Float, nullable=False, default=1)
+    price_per_crate = db.Column(db.Float, nullable=False, default=0)
+    next_due = db.Column(db.Date, nullable=False, index=True)
+    recurrence = db.Column(db.String(20), nullable=False, default='weekly')  # weekly, fortnightly, monthly, once
+    notes = db.Column(db.Text)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+    last_delivered = db.Column(db.Date)
+    created_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    creator = db.relationship('User', backref='scheduled_deliveries')
+
+
+class DeliveryRecord(db.Model):
+    __tablename__ = 'delivery_records'
+    id = db.Column(db.Integer, primary_key=True)
+    schedule_id = db.Column(db.Integer, db.ForeignKey('scheduled_deliveries.id'), index=True)
+    customer_name = db.Column(db.String(150), nullable=False)
+    customer_phone = db.Column(db.String(30))
+    delivery_date = db.Column(db.Date, nullable=False, index=True)
+    crates = db.Column(db.Float, nullable=False)
+    unit_price = db.Column(db.Float, nullable=False, default=0)
+    amount = db.Column(db.Float, nullable=False, default=0)
+    sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'))
+    delivered_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    notes = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    schedule = db.relationship('ScheduledDelivery', backref='delivery_records')
+    sale = db.relationship('Sale')
+    user = db.relationship('User')
