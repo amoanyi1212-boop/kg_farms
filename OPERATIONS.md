@@ -6,7 +6,9 @@ The egg inventory page now separates physical eggs on hand, eggs reserved for ac
 
 ## Recording payments
 
-Sales now track the amount actually received. The payment status is derived as Paid, Partial, or Unpaid, and the balance is shown in Sales and Reports. Daily-log sales use the daily log's money-received value. For delivery completion, enter the amount collected that day; staff can later use the Payment action in Sales to update the total received to date.
+Sales now track the amount actually received. The payment status is derived as Paid, Partial, or Unpaid, and the balance is shown in Sales and Reports. Daily-log sales use the daily log's money-received value. For scheduled delivery completion, enter the amount collected on the delivery row. Track these balances under **Deliveries → Delivery history & payment tracking**; on a later day, record collections in the daily log's **Payments on previous customer balances** table. That updates the original sale and delivery balance together. Today's receipts against old debts are kept separate from today's sales revenue.
+
+When recording a new daily-log sale with an amount owed, enter the customer's name or phone so the balance can be followed up. The dashboard flags open sale balances and links directly to today's daily log. Repayments are date-stamped in a separate ledger and are safe to retain when today's daily log is edited.
 
 ## Automatic delivery reminders
 

@@ -2,7 +2,7 @@
 
 from sqlalchemy import func
 
-from models import EggCollection, Sale, Expense, MortalityLog, FeedInventory, FeedLog
+from models import EggCollection, Sale, SalePayment, Expense, MortalityLog, FeedInventory, FeedLog
 from database import db
 
 
@@ -62,13 +62,20 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
         sale.total_amount = total
         sale.discount = max(0, total - final)
         sale.final_amount = final
-        sale.amount_paid = max(0, min(received, final))
-        sale.payment_status = 'Paid' if received >= final and final > 0 else ('Partial' if received > 0 else 'Unpaid')
+        debt_payments = db.session.query(func.coalesce(func.sum(SalePayment.amount), 0)).filter_by(sale_id=sale.id).scalar() if sale.id else 0
+        sale.amount_paid = max(0, min(received + debt_payments, final))
+        sale.payment_status = 'Paid' if sale.amount_paid >= final and final > 0 else ('Partial' if sale.amount_paid > 0 else 'Unpaid')
         sale.sale_date = entry.log_date
         sale.payment_method = 'Cash'
+        sale.customer_name = entry.credit_customer_name
+        sale.customer_phone = entry.credit_customer_phone
         sale.notes = 'Synced from daily logbook.'
     elif sale:
-        db.session.delete(sale)
+        # Keep the sale as an audit record if later daily logs have collected
+        # against it; deleting it would orphan those payment records.
+        has_repayments = SalePayment.query.filter_by(sale_id=sale.id).first() is not None
+        if not has_repayments:
+            db.session.delete(sale)
 
     expense = Expense.query.filter_by(source_log_id=entry.id).first()
     if entry.expense_item and entry.expense_amount and entry.expense_amount > 0:

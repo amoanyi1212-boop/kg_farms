@@ -259,6 +259,9 @@ class DailyLogbook(db.Model):
     price_per_crate = db.Column(db.Float)
     money_received = db.Column(db.Float, default=0)
     amount_owed = db.Column(db.Float, default=0)
+    credit_customer_name = db.Column(db.String(150))
+    credit_customer_phone = db.Column(db.String(30))
+    customer_debt_collected = db.Column(db.Float, default=0)
     expense_item = db.Column(db.String(200))
     expense_amount = db.Column(db.Float)
     receipt_available = db.Column(db.String(10), default='NO')
@@ -273,6 +276,22 @@ class DailyLogbook(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     manager = db.relationship('User', backref='logbook_entries')
+
+
+class SalePayment(db.Model):
+    __tablename__ = 'sale_payments'
+    id = db.Column(db.Integer, primary_key=True)
+    sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'), nullable=False, index=True)
+    daily_log_id = db.Column(db.Integer, db.ForeignKey('daily_logbook.id'), index=True)
+    amount = db.Column(db.Float, nullable=False)
+    paid_on = db.Column(db.Date, nullable=False, default=date.today, index=True)
+    payment_method = db.Column(db.String(30), default='Cash')
+    collected_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    sale = db.relationship('Sale', backref='payment_records')
+    daily_log = db.relationship('DailyLogbook', backref='sale_payments')
+    collector = db.relationship('User')
+    __table_args__ = (db.UniqueConstraint('daily_log_id', 'sale_id', name='uq_daily_log_sale_payment'),)
 
 
 class ShopOrder(db.Model):

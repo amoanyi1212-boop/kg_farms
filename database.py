@@ -91,6 +91,9 @@ def _ensure_columns(app):
             ('time_completed', 'VARCHAR(20)'),
             ('updated_at', 'TIMESTAMP'),
             ('manager_id', 'INTEGER'),
+            ('credit_customer_name', 'VARCHAR(150)'),
+            ('credit_customer_phone', 'VARCHAR(30)'),
+            ('customer_debt_collected', 'FLOAT DEFAULT 0'),
         ],
         'mortality_logs': [
             ('batch_or_tag', 'VARCHAR(100)'),

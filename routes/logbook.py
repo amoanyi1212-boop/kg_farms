@@ -1,13 +1,36 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, make_response
 from flask_login import login_required, current_user
 from database import db
-from models import DailyLogbook, FeedInventory
+from models import DailyLogbook, FeedInventory, Sale, SalePayment, DeliveryRecord
 from utils.permissions import worker_required, roles_required
 from utils.daily_log_sync import sync_daily_log
 from datetime import datetime, date
 import csv, io
+import math
 
 logbook_bp = Blueprint('logbook', __name__, url_prefix='/logbook')
+
+def _repayment_rows(entry=None):
+    """Show prior unpaid sales and retain this log's own receipts when editing."""
+    today = date.today()
+    if entry and entry.log_date != today:
+        return []
+    payments = {p.sale_id: p for p in SalePayment.query.filter_by(daily_log_id=entry.id).all()} if entry else {}
+    sales = Sale.query.filter(Sale.sale_type == 'eggs', Sale.sale_date < today).order_by(Sale.sale_date.asc(), Sale.id.asc()).all()
+    rows = []
+    for sale in sales:
+        payment = payments.get(sale.id)
+        paid_today = payment.amount if payment else 0
+        balance = max(0, (sale.final_amount or 0) - (sale.amount_paid or 0) + paid_today)
+        if balance > 0 or paid_today > 0:
+            rows.append({'sale': sale, 'balance': balance, 'paid_today': paid_today,
+                         'payment_method': payment.payment_method if payment else 'Cash'})
+    return rows
+
+def _form_context(entry, log_date, day_name, mode):
+    return dict(entry=entry, log_date=log_date, day_name=day_name, mode=mode,
+                repayment_rows=_repayment_rows(entry), repayment_check_enabled=(entry is None or entry.log_date == date.today()),
+                feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.unit.in_(['bag', 'bags'])).distinct().order_by(FeedInventory.feed_name).all()])
 
 def _parse_date(val, default=None):
     if not val:
@@ -44,9 +67,7 @@ def new():
         return redirect(url_for('logbook.edit', entry_id=existing.id))
     if request.method == 'POST':
         return _save(None)
-    return render_template('logbook/form.html', entry=None, log_date=today.strftime('%Y-%m-%d'),
-                           day_name=today.strftime('%A'), mode='new',
-                           feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.unit.in_(['bag', 'bags'])).distinct().order_by(FeedInventory.feed_name).all()])
+    return render_template('logbook/form.html', **_form_context(None, today.strftime('%Y-%m-%d'), today.strftime('%A'), 'new'))
 
 @logbook_bp.route('/<int:entry_id>')
 @login_required
@@ -62,10 +83,8 @@ def edit(entry_id):
     entry = DailyLogbook.query.get_or_404(entry_id)
     if request.method == 'POST':
         return _save(entry)
-    return render_template('logbook/form.html', entry=entry,
-                           log_date=entry.log_date.strftime('%Y-%m-%d'),
-                           day_name=entry.day_name or entry.log_date.strftime('%A'), mode='edit',
-                           feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.unit.in_(['bag', 'bags'])).distinct().order_by(FeedInventory.feed_name).all()])
+    return render_template('logbook/form.html', **_form_context(entry, entry.log_date.strftime('%Y-%m-%d'),
+                           entry.day_name or entry.log_date.strftime('%A'), 'edit'))
 
 @logbook_bp.route('/download')
 @login_required
@@ -138,6 +157,8 @@ def _save(entry):
     entry.price_per_crate = f('price_per_crate', None) if request.form.get('price_per_crate') else None
     entry.money_received = f('money_received')
     entry.amount_owed = f('amount_owed')
+    entry.credit_customer_name = s('credit_customer_name')
+    entry.credit_customer_phone = s('credit_customer_phone')
     entry.expense_item = s('expense_item')
     entry.expense_amount = f('expense_amount', None) if request.form.get('expense_amount') else None
     entry.receipt_available = s('receipt_available') or 'NO'
@@ -153,6 +174,57 @@ def _save(entry):
     db.session.flush()
 
     feed_warning = sync_daily_log(entry, current_user.id)
+    if entry.amount_owed > 0 and not (entry.credit_customer_name or entry.credit_customer_phone):
+        db.session.rollback()
+        flash('Add the customer name or phone number when recording an amount owed.', 'danger')
+        return redirect(url_for('logbook.new') if is_new else url_for('logbook.edit', entry_id=entry.id))
+
+    # Repayments are recorded only on today's log, against sales made before today.
+    if entry.log_date == date.today():
+        original_payments = {p.sale_id: p for p in SalePayment.query.filter_by(daily_log_id=entry.id).all()}
+        original_amounts = {sale_id: payment.amount for sale_id, payment in original_payments.items()}
+        sale_ids = {int(k.split('_', 1)[1]) for k in request.form if k.startswith('repayment_') and k.split('_', 1)[1].isdigit()}
+        customer_debt_collected = 0.0
+        for sale_id in sale_ids | set(original_payments):
+            sale = Sale.query.filter(Sale.id == sale_id, Sale.sale_date < date.today()).first()
+            old_payment = original_payments.get(sale_id)
+            old_amount = original_amounts.get(sale_id, 0.0)
+            raw = request.form.get(f'repayment_{sale_id}', '').strip()
+            try:
+                amount = float(raw) if raw else 0.0
+                if not math.isfinite(amount) or amount < 0:
+                    raise ValueError
+            except ValueError:
+                db.session.rollback()
+                flash('Enter a valid, non-negative amount for each customer repayment.', 'danger')
+                return redirect(url_for('logbook.new') if is_new else url_for('logbook.edit', entry_id=entry.id))
+            if not sale:
+                continue
+            balance_before_today = max(0, (sale.final_amount or 0) - (sale.amount_paid or 0) + old_amount)
+            if amount > balance_before_today + 0.005:
+                db.session.rollback()
+                flash(f'Repayment for {sale.customer_name or sale.item_description} cannot exceed the outstanding balance.', 'danger')
+                return redirect(url_for('logbook.new') if is_new else url_for('logbook.edit', entry_id=entry.id))
+            if amount <= 0:
+                if old_payment:
+                    db.session.delete(old_payment)
+            else:
+                method = request.form.get(f'repayment_method_{sale_id}', 'Cash')
+                if method not in ('Cash', 'Mobile Money', 'Bank Transfer'):
+                    method = 'Cash'
+                if not old_payment:
+                    old_payment = SalePayment(sale_id=sale.id, daily_log_id=entry.id, collected_by=current_user.id)
+                    db.session.add(old_payment)
+                old_payment.amount = amount
+                old_payment.paid_on = entry.log_date
+                old_payment.payment_method = method
+                customer_debt_collected += amount
+            sale.amount_paid = max(0, min((sale.amount_paid or 0) - old_amount + amount, sale.final_amount or 0))
+            sale.payment_status = 'Paid' if sale.amount_paid >= (sale.final_amount or 0) and (sale.final_amount or 0) > 0 else ('Partial' if sale.amount_paid > 0 else 'Unpaid')
+            delivery_record = DeliveryRecord.query.filter_by(sale_id=sale.id).first()
+            if delivery_record:
+                delivery_record.amount_paid = sale.amount_paid
+        entry.customer_debt_collected = customer_debt_collected
     db.session.commit()
     flash('Daily logbook saved. Egg collection, sales, expenses, and mortality totals were synchronized.', 'success')
     if feed_warning:

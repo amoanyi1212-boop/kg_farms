@@ -26,6 +26,9 @@ def index():
     month_expenses = db.session.query(func.coalesce(func.sum(Expense.amount), 0)).filter(
         Expense.expense_date >= month_start).scalar()
     month_profit = month_revenue - month_expenses
+    outstanding_sales = Sale.query.filter(Sale.sale_type == 'eggs', Sale.final_amount > Sale.amount_paid).all()
+    outstanding_count = len(outstanding_sales)
+    outstanding_balance = sum(max(0, (sale.final_amount or 0) - (sale.amount_paid or 0)) for sale in outstanding_sales)
 
     month_deaths = db.session.query(func.coalesce(func.sum(MortalityLog.quantity_dead), 0)).filter(
         MortalityLog.date_of_death >= month_start).scalar()
@@ -72,6 +75,8 @@ def index():
         month_revenue=month_revenue,
         month_expenses=month_expenses,
         month_profit=month_profit,
+        outstanding_count=outstanding_count,
+        outstanding_balance=outstanding_balance,
         month_deaths=month_deaths,
         low_feed=low_feed,
         feed_summary=feed_summary,

@@ -504,6 +504,14 @@
         .app-nav-link { color:rgba(255,255,255,.9); }
         .app-nav-link:hover,.app-nav-link:focus,.app-nav-link.active { color:#fff8dc; background:rgba(255,255,255,.14); }
         .account-chip { border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.12); }
+        .notification-toggle { position:relative; display:grid; place-items:center; width:42px; height:42px; margin-left:10px; border:1px solid rgba(255,255,255,.28); border-radius:50%; color:#fff; background:rgba(255,255,255,.12); font-size:1.05rem; }
+        .notification-toggle:hover,.notification-toggle:focus { color:#fff5ca; background:rgba(255,255,255,.2); }
+        .notification-badge { position:absolute; top:-4px; right:-5px; display:grid; place-items:center; min-width:19px; height:19px; padding:0 4px; border:2px solid #176b35; border-radius:999px; color:white; background:#d84444; font-size:.62rem; font-weight:900; }
+        .notification-menu { width:min(350px,calc(100vw - 24px)); padding:8px; border:1px solid #e5eadf; border-radius:16px; box-shadow:0 16px 36px rgba(12,37,22,.2); }
+        .notification-title { padding:10px 12px 8px; color:#264530; font-size:.88rem; font-weight:800; }
+        .notification-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border-radius:11px; color:#304938; text-decoration:none; }
+        .notification-item:hover { background:#f2f7ee; color:#176b35; }
+        .notification-item small { display:block; color:#778477; }
         .page { max-width:1600px; padding-top:1.6rem; }
         .page-header { margin-bottom:1.4rem; }
         .page-title { color:#1e3928; font-weight:800; }
@@ -559,6 +567,16 @@
         </nav>
         <div class="dropdown"><button class="account-chip" data-bs-toggle="dropdown"><span class="account-avatar">{{ current_user.full_name[0]|upper }}</span><span class="account-meta">{{ current_user.full_name }}<small>{{ current_user.role }}</small></span><i class="bi bi-chevron-down ms-1"></i></button><ul class="dropdown-menu dropdown-menu-end"><li><span class="dropdown-item-text small text-muted">Signed in as {{ current_user.username }}</span></li><li><hr class="dropdown-divider"></li><li><form method="post" action="{{ url_for('auth.logout') }}"><button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>Log out</button></form></li></ul></div>
     </div>
+    {% if current_user.role != 'security' %}<div class="dropdown">
+        <button class="notification-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Delivery reminders{% if delivery_notification_count %}: {{ delivery_notification_count }} due{% endif %}">
+            <i class="bi bi-bell-fill"></i>{% if delivery_notification_count %}<span class="notification-badge">{{ '9+' if delivery_notification_count > 9 else delivery_notification_count }}</span>{% endif %}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end notification-menu">
+            <div class="notification-title"><i class="bi bi-truck me-2 text-primary"></i>Egg delivery reminders</div>
+            {% for delivery in delivery_notifications %}<a class="notification-item" href="{{ url_for('deliveries.index') }}"><span><strong>{{ delivery.customer_name }}</strong><small>{{ '{:g}'.format(delivery.crates) }} crates · {{ delivery.customer_phone }}</small></span><span class="text-end"><span class="pill {% if delivery.next_due < notification_today %}pill-red{% else %}pill-amber{% endif %}">{% if delivery.next_due < notification_today %}Overdue{% elif delivery.next_due == notification_today %}Today{% else %}{{ delivery.next_due.strftime('%d %b') }}{% endif %}</span><small>{{ delivery.next_due.strftime('%d %b %Y') }}</small></span></a>{% else %}<div class="px-3 py-2 small text-muted">No deliveries are due in the next 7 days.</div>{% endfor %}
+            <div class="border-top mt-2 pt-2"><a class="dropdown-item small fw-bold text-primary" href="{{ url_for('deliveries.index') }}">Open delivery schedule <i class="bi bi-arrow-right ms-1"></i></a></div>
+        </div>
+    </div>{% endif %}
 </header>
 <div class="shell">
     <main class="page fade-in">

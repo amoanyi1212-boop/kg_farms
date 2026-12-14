@@ -4,7 +4,9 @@ Poultry & Livestock | Ghana | GH₵
 """
 import os
 import click
+from datetime import date, timedelta
 from flask import Flask
+from flask_login import current_user
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from config import config
 from database import init_db
@@ -34,6 +36,7 @@ def create_app(config_name=None):
     from routes.shop import shop_bp
     from routes.admin import admin_bp
     from routes.deliveries import deliveries_bp
+    from models import ScheduledDelivery
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -46,6 +49,18 @@ def create_app(config_name=None):
     app.register_blueprint(shop_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(deliveries_bp)
+
+    @app.context_processor
+    def inject_delivery_notifications():
+        if not current_user.is_authenticated or current_user.role == 'security':
+            return {'delivery_notification_count': 0, 'delivery_notifications': [], 'notification_today': date.today()}
+        due_query = ScheduledDelivery.query.filter(
+            ScheduledDelivery.is_active.is_(True),
+            ScheduledDelivery.next_due <= date.today() + timedelta(days=7),
+        )
+        count = due_query.count()
+        items = due_query.order_by(ScheduledDelivery.next_due.asc(), ScheduledDelivery.customer_name.asc()).limit(5).all()
+        return {'delivery_notification_count': count, 'delivery_notifications': items, 'notification_today': date.today()}
 
     @app.errorhandler(CSRFError)
     def handle_csrf_error(error):

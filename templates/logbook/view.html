@@ -24,6 +24,8 @@
         Crates sold: <strong>{{ entry.crates_sold or 0 }}</strong><br>
         Money received: <strong class="text-success">{{ entry.money_received|currency2 }}</strong><br>
         Amount owed: <strong>{{ entry.amount_owed|currency2 }}</strong><br>
+        {% if entry.credit_customer_name or entry.credit_customer_phone %}Customer owing: <strong>{{ entry.credit_customer_name or '—' }}</strong> · {{ entry.credit_customer_phone or 'no phone' }}<br>{% endif %}
+        Collected on previous balances: <strong class="text-success">{{ (entry.customer_debt_collected or 0)|currency2 }}</strong><br>
         Expense: {{ entry.expense_item or 'None' }} {% if entry.expense_amount %}— {{ entry.expense_amount|currency2 }}{% endif %}
     </div></div></div>
     <div class="col-md-6"><div class="card-ui h-100"><div class="card-header">Feed & Health</div><div class="card-body small">
