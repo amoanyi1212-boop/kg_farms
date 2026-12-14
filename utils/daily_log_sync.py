@@ -62,7 +62,8 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
         sale.total_amount = total
         sale.discount = max(0, total - final)
         sale.final_amount = final
-        sale.payment_status = 'Paid' if owed <= 0 else ('Partial' if received > 0 else 'Unpaid')
+        sale.amount_paid = max(0, min(received, final))
+        sale.payment_status = 'Paid' if received >= final and final > 0 else ('Partial' if received > 0 else 'Unpaid')
         sale.sale_date = entry.log_date
         sale.payment_method = 'Cash'
         sale.notes = 'Synced from daily logbook.'

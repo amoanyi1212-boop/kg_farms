@@ -15,58 +15,62 @@
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">All-time Revenue</div>
             <div class="value" style="font-size:1.25rem;">{{ total_revenue|currency }}</div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">All-time Expenses</div>
             <div class="value" style="font-size:1.25rem;">{{ total_expenses|currency }}</div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">All-time Profit</div>
             <div class="value" style="font-size:1.25rem;color:{% if total_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ total_profit|currency }}</div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">Total Deaths</div>
             <div class="value" style="font-size:1.25rem;">{{ total_deaths }}</div>
         </div>
     </div>
+    <div class="col-6 col-md-2"><div class="stat-card"><div class="label">All-time Collected</div><div class="value" style="font-size:1.25rem;">{{ total_collected|currency }}</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card"><div class="label">Outstanding Balance</div><div class="value text-danger" style="font-size:1.25rem;">{{ total_outstanding|currency }}</div></div></div>
 </div>
 
 <div class="row g-3 mb-3">
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">This Month Revenue</div>
             <div class="value" style="font-size:1.3rem;">{{ month_revenue|currency }}</div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">This Month Expenses</div>
             <div class="value" style="font-size:1.3rem;">{{ month_expenses|currency }}</div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">This Month Profit</div>
             <div class="value" style="font-size:1.3rem;color:{% if month_profit>=0 %}#059669{% else %}#dc2626{% endif %}">{{ month_profit|currency }}</div>
         </div>
     </div>
-    <div class="col-6 col-md-3">
+    <div class="col-6 col-md-2">
         <div class="stat-card">
             <div class="label">Egg Crates Sold This Month</div>
             <div class="value" style="font-size:1.3rem;">{{ '{:g}'.format(month_crates_sold) }}</div>
             <div class="form-hint">Egg sales · 30 eggs per crate</div>
         </div>
     </div>
+    <div class="col-6 col-md-2"><div class="stat-card"><div class="label">Collected This Month</div><div class="value" style="font-size:1.25rem;">{{ month_collected|currency }}</div></div></div>
+    <div class="col-6 col-md-2"><div class="stat-card"><div class="label">Month Balance Due</div><div class="value text-danger" style="font-size:1.25rem;">{{ month_outstanding|currency }}</div></div></div>
 </div>
 
 <div class="row g-3">

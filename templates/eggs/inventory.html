@@ -13,12 +13,13 @@
     </div>
 </div>
 <div class="row g-3 mb-4">
-    <div class="col-sm-4"><div class="kpi"><div class="kpi-label">Available eggs</div><div class="kpi-value">{{ '{:,}'.format(stock.available_eggs) }}</div></div></div>
-    <div class="col-sm-4"><div class="kpi"><div class="kpi-label">Full crates in hand</div><div class="kpi-value">{{ stock.available_crates }}</div></div></div>
-    <div class="col-sm-4"><div class="kpi"><div class="kpi-label">Loose eggs</div><div class="kpi-value">{{ stock.loose_eggs }}</div></div></div>
+    <div class="col-sm-4"><div class="kpi"><div class="kpi-label">Physical eggs on hand</div><div class="kpi-value">{{ '{:,}'.format(stock.on_hand_eggs) }}</div><div class="small text-muted">{{ stock.on_hand_crates }} full crates · {{ stock.on_hand_loose_eggs }} loose</div></div></div>
+    <div class="col-sm-4"><div class="kpi"><div class="kpi-label">Reserved for next 7 days</div><div class="kpi-value">{{ '{:,}'.format(stock.reserved_eggs) }}</div><div class="small text-muted">{{ '{:g}'.format(stock.reserved_crates) }} crates committed</div></div></div>
+    <div class="col-sm-4"><div class="kpi"><div class="kpi-label">Free to sell</div><div class="kpi-value">{{ '{:,}'.format(stock.sellable_eggs) }}</div><div class="small text-muted">{{ stock.sellable_crates }} full crates · {{ stock.sellable_loose_eggs }} loose</div></div></div>
 </div>
-<div class="callout mb-4">Calculated as manual stock + good eggs collected − egg sales. One crate equals 30 eggs. Enter manual stock as opening or additional stock; collections and sales are counted automatically.</div>
+<div class="callout mb-4">On-hand stock is manual stock + good eggs collected − egg sales. One crate equals 30 eggs. The reserved amount counts active customer deliveries due within 7 days; “Free to sell” subtracts those reservations.</div>
 {% if stock.shortfall_eggs %}<div class="alert alert-warning">Recorded egg sales exceed calculated stock by {{ stock.shortfall_eggs }} eggs. Check your opening stock and sale quantities.</div>{% endif %}
+{% if stock.reservation_shortfall_eggs %}<div class="alert alert-warning">Scheduled deliveries exceed physical egg stock by {{ stock.reservation_shortfall_eggs }} eggs. Review customer schedules or update stock.</div>{% endif %}
 {% if stock.unquantified_sales %}<div class="alert alert-warning">{{ stock.unquantified_sales }} egg sale(s) have no crate quantity, so they appear in sales totals but cannot be subtracted from egg stock. Add the crate quantity in the daily log.</div>{% endif %}
 {% if items %}
 <div class="card-ui">

@@ -3,6 +3,7 @@ K&G Farms v2 – Modern Farm Management System
 Poultry & Livestock | Ghana | GH₵
 """
 import os
+import click
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from config import config
@@ -68,6 +69,51 @@ def create_app(config_name=None):
             return f"GH₵ {float(value):,.2f}"
         except (TypeError, ValueError):
             return "GH₵ 0.00"
+
+    @app.cli.command('send-delivery-reminders')
+    def send_delivery_reminders_command():
+        """Send configured reminders for deliveries due tomorrow, today, or overdue."""
+        from utils.maintenance import send_delivery_reminders
+        result = send_delivery_reminders()
+        print(f"Reminder run ({result['channel']}): {result['sent']} sent, {result['failed']} failed, {result['skipped']} already sent.")
+        if result['failed']:
+            raise click.ClickException('One or more reminders failed; check the Cron Job logs and messaging configuration.')
+
+    @app.cli.command('backup-database')
+    def backup_database_command():
+        """Create a database backup and optionally upload it to S3."""
+        from utils.maintenance import backup_database
+        output = backup_database()
+        print(f'Database backup created: {output}')
+
+    @app.cli.command('restore-database')
+    @click.argument('backup_file', type=click.Path(exists=True, dir_okay=False, path_type=str))
+    @click.option('--yes', is_flag=True, help='Confirm replacing all current application data.')
+    def restore_database_command(backup_file, yes):
+        """Restore all application tables from a K&G JSON backup."""
+        if not yes:
+            raise click.ClickException('Restore replaces current application data. Re-run with --yes after taking a fresh backup.')
+        from utils.maintenance import restore_database
+        restore_database(backup_file)
+        print(f'Database restored from {backup_file}')
+
+    @app.cli.command('daily-maintenance')
+    def daily_maintenance_command():
+        """Run delivery reminders and a database backup."""
+        from utils.maintenance import backup_database, send_delivery_reminders
+        reminder_error = None
+        try:
+            result = send_delivery_reminders()
+            print(f"Reminder run ({result['channel']}): {result['sent']} sent, {result['failed']} failed, {result['skipped']} already sent.")
+            if result['failed']:
+                reminder_error = f"{result['failed']} reminder(s) failed."
+        except Exception as exc:
+            reminder_error = str(exc)
+            print(f'Reminder task failed: {reminder_error}')
+        output = backup_database()
+        print(f'Database backup created: {output}')
+        if reminder_error:
+            raise click.ClickException(f'{reminder_error} The database backup still completed.')
 
     return app
 

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="container py-5">
     <h2 class="fw-bold mb-4">Fresh Eggs</h2>
-    <div class="alert alert-success mb-4">Available now: <strong>{{ stock.available_crates }} full crates and {{ stock.loose_eggs }} loose eggs</strong> ({{ stock.available_eggs }} eggs total, 30 per crate). Stock includes collections and subtracts recorded egg sales.{% if stock.shortfall_eggs %}<br><span class="text-danger">Please confirm availability with the farm before ordering.</span>{% endif %}</div>
+    <div class="alert alert-success mb-4">Available to order: <strong>{{ stock.sellable_crates }} full crates and {{ stock.sellable_loose_eggs }} loose eggs</strong> ({{ stock.sellable_eggs }} eggs free to sell, 30 per crate). This subtracts recorded sales and active scheduled deliveries due within 7 days. {{ stock.reserved_eggs }} eggs are reserved for regular deliveries.{% if stock.shortfall_eggs or stock.reservation_shortfall_eggs %}<br><span class="text-danger">Please confirm availability with the farm before ordering.</span>{% endif %}</div>
     <div class="row g-4">
     {% for e in items %}
         <div class="col-md-4">

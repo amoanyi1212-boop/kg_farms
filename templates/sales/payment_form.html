@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Record payment – K&G Farms{% endblock %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">Update payment received</h1><p class="page-sub">{{ item.customer_name or item.item_description }} · sale total {{ item.final_amount|currency2 }}</p></div>
+<div class="card-ui mx-auto" style="max-width:620px"><div class="card-bd p-4">
+<div class="row g-3 mb-4"><div class="col-6"><div class="small text-muted">Received so far</div><strong>{{ (item.amount_paid or 0)|currency2 }}</strong></div><div class="col-6"><div class="small text-muted">Balance remaining</div><strong class="text-danger">{{ (item.final_amount - (item.amount_paid or 0))|currency2 }}</strong></div></div>
+<form method="post"><div class="mb-3"><label class="form-label">Total received to date (GH₵) *</label><input class="form-control" type="number" name="amount_paid" min="0" max="{{ item.final_amount }}" step="0.01" required value="{{ item.amount_paid or 0 }}"><div class="form-hint">Payment status updates automatically from the amount received.</div></div>
+<div class="mb-4"><label class="form-label">Payment method</label><select class="form-select" name="payment_method">{% for method in ['Cash','Mobile Money','Bank Transfer','Credit'] %}<option {% if item.payment_method == method %}selected{% endif %}>{{ method }}</option>{% endfor %}</select></div>
+<div class="d-flex gap-2"><button class="btn btn-primary-ui"><i class="bi bi-check2 me-1"></i>Save payment</button><a class="btn btn-soft" href="{{ url_for('sales.history') }}">Cancel</a></div></form>
+</div></div>
+{% endblock %}

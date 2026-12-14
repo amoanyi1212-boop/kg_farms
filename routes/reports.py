@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, make_response
 from flask_login import login_required
 from datetime import datetime, date, timedelta
-from sqlalchemy import func
+from sqlalchemy import func, case
 from database import db
 from models import Sale, Expense, MortalityLog, EggCollection, Poultry, Livestock, FeedLog
 from utils.permissions import supervisor_required
@@ -17,8 +17,18 @@ def summary():
     today = date.today()
     month_start = today.replace(day=1)
     total_revenue = db.session.query(func.coalesce(func.sum(Sale.final_amount), 0)).scalar()
+    total_collected = db.session.query(func.coalesce(func.sum(Sale.amount_paid), 0)).scalar()
+    total_outstanding = db.session.query(func.coalesce(func.sum(case(
+        (Sale.final_amount > func.coalesce(Sale.amount_paid, 0), Sale.final_amount - func.coalesce(Sale.amount_paid, 0)),
+        else_=0
+    )), 0)).scalar()
     total_expenses = db.session.query(func.coalesce(func.sum(Expense.amount), 0)).scalar()
     month_revenue = db.session.query(func.coalesce(func.sum(Sale.final_amount), 0)).filter(Sale.sale_date >= month_start).scalar()
+    month_collected = db.session.query(func.coalesce(func.sum(Sale.amount_paid), 0)).filter(Sale.sale_date >= month_start, Sale.sale_date <= today).scalar()
+    month_outstanding = db.session.query(func.coalesce(func.sum(case(
+        (Sale.final_amount > func.coalesce(Sale.amount_paid, 0), Sale.final_amount - func.coalesce(Sale.amount_paid, 0)),
+        else_=0
+    )), 0)).filter(Sale.sale_date >= month_start, Sale.sale_date <= today).scalar()
     month_expenses = db.session.query(func.coalesce(func.sum(Expense.amount), 0)).filter(Expense.expense_date >= month_start).scalar()
     month_crates_sold = db.session.query(func.coalesce(func.sum(Sale.quantity), 0)).filter(
         Sale.sale_type == 'eggs', Sale.sale_date >= month_start, Sale.sale_date <= today
@@ -28,8 +38,11 @@ def summary():
     total_deaths = db.session.query(func.coalesce(func.sum(MortalityLog.quantity_dead), 0)).scalar()
     return render_template('reports/summary.html',
         total_revenue=total_revenue, total_expenses=total_expenses,
+        total_collected=total_collected, total_outstanding=total_outstanding,
         total_profit=total_revenue - total_expenses,
         month_revenue=month_revenue, month_expenses=month_expenses,
+        month_collected=month_collected,
+        month_outstanding=month_outstanding,
         month_profit=month_revenue - month_expenses,
         month_crates_sold=month_crates_sold,
         total_birds=total_birds, total_animals=total_animals,
@@ -86,23 +99,25 @@ def download(period):
     output = io.StringIO(newline='')
     writer = csv.writer(output)
     writer.writerow(['K&G Farms', f'{label.title()} farm report', f'{start.isoformat()} to {today.isoformat()}'])
-    writer.writerow(['Record type', 'Date', 'Customer / Category', 'Item / Details', 'Quantity', 'Unit', 'Amount (GHS)', 'Status', 'Notes'])
+    writer.writerow(['Record type', 'Date', 'Customer / Category', 'Item / Details', 'Quantity', 'Unit', 'Amount (GHS)', 'Received (GHS)', 'Balance (GHS)', 'Status', 'Notes'])
     for name, value in (
         ('Revenue', revenue), ('Expenses', expense_total), ('Net', revenue-expense_total),
+        ('Collected', sum(s.amount_paid or 0 for s in sales)),
+        ('Outstanding', sum(max(0, (s.final_amount or 0) - (s.amount_paid or 0)) for s in sales)),
         ('Egg crates sold', crates_sold), ('Good eggs collected', good_eggs),
         ('Deaths', death_total), ('Feed used', feed_total),
     ):
-        writer.writerow(['SUMMARY', '', '', name, value, '', '', '', ''])
+        writer.writerow(['SUMMARY', '', '', name, value, '', '', '', '', '', ''])
     for s in sales:
-        writer.writerow(['Sale', s.sale_date, s.customer_name or '', s.item_description, s.quantity, 'crates' if s.sale_type == 'eggs' else 'units', s.final_amount, s.payment_status or '', s.notes or ''])
+        writer.writerow(['Sale', s.sale_date, s.customer_name or '', s.item_description, s.quantity, 'crates' if s.sale_type == 'eggs' else 'units', s.final_amount, s.amount_paid or 0, max(0, (s.final_amount or 0) - (s.amount_paid or 0)), s.payment_status or '', s.notes or ''])
     for e in expenses:
-        writer.writerow(['Expense', e.expense_date, e.category, e.description, '', '', e.amount, e.payment_method or '', e.notes or ''])
+        writer.writerow(['Expense', e.expense_date, e.category, e.description, '', '', e.amount, '', '', e.payment_method or '', e.notes or ''])
     for e in eggs:
-        writer.writerow(['Egg collection', e.collection_date, '', 'Good eggs (saleable)', e.good_eggs or 0, 'eggs', '', '', e.notes or ''])
+        writer.writerow(['Egg collection', e.collection_date, '', 'Good eggs (saleable)', e.good_eggs or 0, 'eggs', '', '', '', '', e.notes or ''])
     for d in deaths:
-        writer.writerow(['Mortality', d.date_of_death, d.animal_category, d.animal_type or '', d.quantity_dead, 'animals', '', '', d.cause or d.notes or ''])
+        writer.writerow(['Mortality', d.date_of_death, d.animal_category, d.animal_type or '', d.quantity_dead, 'animals', '', '', '', '', d.cause or d.notes or ''])
     for f in feed_logs:
-        writer.writerow(['Feed usage', f.date_given, f.animal_type or '', f.feed.feed_name if f.feed else 'Archived feed', f.quantity_given, f.unit, '', '', f.notes or ''])
+        writer.writerow(['Feed usage', f.date_given, f.animal_type or '', f.feed.feed_name if f.feed else 'Archived feed', f.quantity_given, f.unit, '', '', '', '', f.notes or ''])
 
     response = make_response(output.getvalue())
     response.headers['Content-Type'] = 'text/csv; charset=utf-8'

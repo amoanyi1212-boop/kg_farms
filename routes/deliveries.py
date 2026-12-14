@@ -17,6 +17,7 @@ RECURRENCES = {'weekly', 'fortnightly', 'monthly', 'once'}
 def _parse_form():
     name = (request.form.get('customer_name') or '').strip()
     phone = (request.form.get('customer_phone') or '').strip()
+    email = (request.form.get('customer_email') or '').strip() or None
     address = (request.form.get('delivery_address') or '').strip() or None
     recurrence = request.form.get('recurrence') or 'weekly'
     try:
@@ -27,7 +28,9 @@ def _parse_form():
         raise ValueError('Enter a valid delivery date and crate quantity.')
     if not name or not phone or recurrence not in RECURRENCES or not math.isfinite(crates) or not math.isfinite(price) or crates <= 0 or price <= 0:
         raise ValueError('Customer, phone, a valid schedule, and positive crate quantity and price are required.')
-    return name, phone, address, recurrence, due, crates, price
+    if email and ('@' not in email or len(email) > 150):
+        raise ValueError('Enter a valid customer email address.')
+    return name, phone, email, address, recurrence, due, crates, price
 
 
 @deliveries_bp.route('/')
@@ -51,11 +54,11 @@ def index():
 def add():
     if request.method == 'POST':
         try:
-            name, phone, address, recurrence, due, crates, price = _parse_form()
+            name, phone, email, address, recurrence, due, crates, price = _parse_form()
         except ValueError as exc:
             flash(str(exc), 'danger')
             return redirect(url_for('deliveries.add'))
-        schedule = ScheduledDelivery(customer_name=name, customer_phone=phone, delivery_address=address,
+        schedule = ScheduledDelivery(customer_name=name, customer_phone=phone, customer_email=email, delivery_address=address,
                                      recurrence=recurrence, next_due=due, crates=crates, price_per_crate=price,
                                      notes=(request.form.get('notes') or '').strip() or None,
                                      created_by=current_user.id)
@@ -73,11 +76,12 @@ def edit(item_id):
     item = ScheduledDelivery.query.get_or_404(item_id)
     if request.method == 'POST':
         try:
-            name, phone, address, recurrence, due, crates, price = _parse_form()
+            name, phone, email, address, recurrence, due, crates, price = _parse_form()
         except ValueError as exc:
             flash(str(exc), 'danger')
             return redirect(url_for('deliveries.edit', item_id=item.id))
         item.customer_name, item.customer_phone = name, phone
+        item.customer_email = email
         item.delivery_address, item.recurrence, item.next_due = address, recurrence, due
         item.crates = crates
         item.price_per_crate = price
@@ -103,10 +107,23 @@ def delivered(item_id):
     if payment_status not in ('Paid', 'Partial', 'Unpaid') or payment_method not in ('Cash', 'Mobile Money', 'Bank Transfer', 'Credit'):
         flash('Choose a valid payment status and method.', 'danger')
         return redirect(url_for('deliveries.index'))
+    if not item.price_per_crate or item.price_per_crate <= 0:
+        flash('Set a valid price per crate on this schedule before marking it delivered.', 'danger')
+        return redirect(url_for('deliveries.edit', item_id=item.id))
     amount = item.crates * item.price_per_crate
+    try:
+        amount_paid = float(request.form.get('amount_paid') or 0)
+    except (TypeError, ValueError):
+        flash('Enter a valid amount received.', 'danger')
+        return redirect(url_for('deliveries.index'))
+    if not math.isfinite(amount_paid) or amount_paid < 0 or amount_paid > amount:
+        flash('Amount received must be between zero and the delivery total.', 'danger')
+        return redirect(url_for('deliveries.index'))
+    payment_status = 'Paid' if amount_paid >= amount else ('Partial' if amount_paid > 0 else 'Unpaid')
     sale = Sale(sale_type='eggs', item_description=f'Scheduled egg delivery to {item.customer_name}',
                 quantity=item.crates, unit_price=item.price_per_crate, total_amount=amount,
-                discount=0, final_amount=amount, customer_name=item.customer_name,
+                discount=0, final_amount=amount, amount_paid=amount_paid, scheduled_delivery_id=item.id,
+                customer_name=item.customer_name,
                 customer_phone=item.customer_phone, payment_method=payment_method,
                 payment_status=payment_status, sale_date=today,
                 notes=f'Scheduled delivery #{item.id}', sold_by=current_user.id)
@@ -115,7 +132,7 @@ def delivered(item_id):
     db.session.add(DeliveryRecord(schedule_id=item.id, customer_name=item.customer_name,
                                   customer_phone=item.customer_phone, delivery_date=today,
                                   crates=item.crates, unit_price=item.price_per_crate,
-                                  amount=amount, sale_id=sale.id, delivered_by=current_user.id))
+                                  amount=amount, amount_paid=amount_paid, sale_id=sale.id, delivered_by=current_user.id))
     item.last_delivered = today
     if item.recurrence == 'once':
         item.is_active = False

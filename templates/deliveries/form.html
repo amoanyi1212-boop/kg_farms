@@ -9,6 +9,7 @@
     <div class="row g-3">
         <div class="col-md-6"><label class="form-label">Customer name *</label><input class="form-control" name="customer_name" maxlength="150" required value="{{ item.customer_name if item else '' }}"></div>
         <div class="col-md-6"><label class="form-label">Phone / WhatsApp *</label><input class="form-control" name="customer_phone" type="tel" maxlength="30" required value="{{ item.customer_phone if item else '' }}"></div>
+        <div class="col-md-6"><label class="form-label">Email for reminders</label><input class="form-control" name="customer_email" type="email" maxlength="150" value="{{ item.customer_email if item else '' }}"><div class="form-hint">Optional; used if email reminders are enabled.</div></div>
         <div class="col-md-6"><label class="form-label">Delivery address</label><input class="form-control" name="delivery_address" maxlength="250" value="{{ item.delivery_address if item else '' }}"></div>
         <div class="col-md-3"><label class="form-label">Crates per delivery *</label><input class="form-control" name="crates" type="number" min="0.1" step="0.1" required value="{{ item.crates if item else 1 }}"><div class="form-hint">1 crate = 30 eggs</div></div>
         <div class="col-md-3"><label class="form-label">Price per crate (GH₵) *</label><input class="form-control" name="price_per_crate" type="number" min="0.01" step="0.01" required value="{{ item.price_per_crate if item else '' }}"></div>

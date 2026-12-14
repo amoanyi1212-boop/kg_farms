@@ -70,6 +70,8 @@ def _ensure_columns(app):
             ('is_active', 'BOOLEAN DEFAULT TRUE'),
         ],
         'sales': [
+            ('amount_paid', 'FLOAT DEFAULT 0'),
+            ('scheduled_delivery_id', 'INTEGER'),
             ('discount', 'FLOAT DEFAULT 0'),
             ('customer_name', 'VARCHAR(150)'),
             ('customer_phone', 'VARCHAR(20)'),
@@ -103,6 +105,16 @@ def _ensure_columns(app):
         ],
         'egg_collections': [('source_log_id', 'INTEGER')],
         'feed_logs': [('source_log_id', 'INTEGER')],
+        'scheduled_deliveries': [
+            ('customer_email', 'VARCHAR(150)'),
+            ('price_per_crate', 'FLOAT DEFAULT 0'),
+        ],
+        'delivery_records': [
+            ('unit_price', 'FLOAT DEFAULT 0'),
+            ('amount', 'FLOAT DEFAULT 0'),
+            ('amount_paid', 'FLOAT DEFAULT 0'),
+            ('sale_id', 'INTEGER'),
+        ],
     }
 
     try:
@@ -123,6 +135,8 @@ def _ensure_columns(app):
                             print(f"[K&G Farms] Added column {table}.{col_name}", flush=True)
                         except Exception as col_err:
                             print(f"[K&G Farms] Skip {table}.{col_name}: {col_err}", flush=True)
+            if 'sales' in existing_tables:
+                conn.execute(text("UPDATE sales SET amount_paid = final_amount WHERE payment_status = 'Paid' AND (amount_paid IS NULL OR amount_paid = 0)"))
     except Exception as e:
         print(f"[K&G Farms] Column migration warning: {e}", file=sys.stderr, flush=True)
 

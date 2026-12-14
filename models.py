@@ -190,6 +190,8 @@ class Sale(db.Model):
     customer_phone = db.Column(db.String(20))
     payment_method = db.Column(db.String(30), default='Cash')
     payment_status = db.Column(db.String(20), default='Paid')
+    amount_paid = db.Column(db.Float, nullable=False, default=0)
+    scheduled_delivery_id = db.Column(db.Integer, db.ForeignKey('scheduled_deliveries.id'), index=True)
     sale_date = db.Column(db.Date, default=date.today, index=True)
     notes = db.Column(db.Text)
     source_log_id = db.Column(db.Integer, unique=True, index=True)
@@ -295,6 +297,7 @@ class ScheduledDelivery(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     customer_name = db.Column(db.String(150), nullable=False)
     customer_phone = db.Column(db.String(30), nullable=False)
+    customer_email = db.Column(db.String(150))
     delivery_address = db.Column(db.String(250))
     crates = db.Column(db.Float, nullable=False, default=1)
     price_per_crate = db.Column(db.Float, nullable=False, default=0)
@@ -319,6 +322,7 @@ class DeliveryRecord(db.Model):
     crates = db.Column(db.Float, nullable=False)
     unit_price = db.Column(db.Float, nullable=False, default=0)
     amount = db.Column(db.Float, nullable=False, default=0)
+    amount_paid = db.Column(db.Float, nullable=False, default=0)
     sale_id = db.Column(db.Integer, db.ForeignKey('sales.id'))
     delivered_by = db.Column(db.Integer, db.ForeignKey('users.id'))
     notes = db.Column(db.Text)
@@ -326,3 +330,17 @@ class DeliveryRecord(db.Model):
     schedule = db.relationship('ScheduledDelivery', backref='delivery_records')
     sale = db.relationship('Sale')
     user = db.relationship('User')
+
+
+class DeliveryReminderLog(db.Model):
+    __tablename__ = 'delivery_reminder_logs'
+    id = db.Column(db.Integer, primary_key=True)
+    schedule_id = db.Column(db.Integer, db.ForeignKey('scheduled_deliveries.id'), nullable=False, index=True)
+    due_date = db.Column(db.Date, nullable=False)
+    reminder_stage = db.Column(db.String(20), nullable=False)  # day_before, due_today
+    channel = db.Column(db.String(20), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default='failed')
+    detail = db.Column(db.String(300))
+    sent_at = db.Column(db.DateTime)
+    schedule = db.relationship('ScheduledDelivery', backref='reminder_logs')
+    __table_args__ = (db.UniqueConstraint('schedule_id', 'due_date', 'reminder_stage', name='uq_delivery_reminder_occurrence'),)

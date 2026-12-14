@@ -12,7 +12,7 @@
 <div class="card-ui">
 <table class="table table-ui mb-0 align-middle">
 <thead>
-<tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Amount</th><th>Customer</th><th></th></tr>
+<tr><th>Date</th><th>Type</th><th>Item</th><th>Qty</th><th>Total</th><th>Received</th><th>Balance</th><th>Customer</th><th>Payment</th><th></th></tr>
 </thead>
 <tbody>
 {% for s in items %}
@@ -22,13 +22,19 @@
     <td>{{ s.item_description[:40] }}</td>
     <td>{{ s.quantity }}</td>
     <td class="fw-semibold">{{ s.final_amount|currency2 }}</td>
+    <td>{{ (s.amount_paid or 0)|currency2 }}</td>
+    <td class="{% if s.final_amount - (s.amount_paid or 0) > 0 %}text-danger{% else %}text-success{% endif %}">{{ (s.final_amount - (s.amount_paid or 0))|currency2 }}</td>
     <td>{{ s.customer_name or '—' }}</td>
+    <td><span class="pill {% if s.payment_status == 'Paid' %}pill-green{% elif s.payment_status == 'Partial' %}pill-amber{% else %}pill-red{% endif %}">{{ s.payment_status }}</span></td>
     <td class="text-end text-nowrap">
-        <a href="{{ url_for('sales.edit', item_id=s.id) }}" class="btn btn-sm btn-ghost">Edit</a>
+        {% if s.source_log_id %}<a href="{{ url_for('logbook.edit', entry_id=s.source_log_id) }}" class="btn btn-sm btn-soft">Edit log</a>
+        {% else %}<a href="{{ url_for('sales.payment', item_id=s.id) }}" class="btn btn-sm btn-primary-ui-outline">Payment</a>
+        {% if not s.scheduled_delivery_id %}<a href="{{ url_for('sales.edit', item_id=s.id) }}" class="btn btn-sm btn-ghost">Edit</a>
         <form method="post" action="{{ url_for('sales.delete', item_id=s.id) }}" class="d-inline"
               onsubmit="return confirm('Delete this sale?');">
             <button type="submit" class="btn btn-sm btn-ghost text-danger">Delete</button>
         </form>
+        {% endif %}{% endif %}
     </td>
 </tr>
 {% endfor %}
