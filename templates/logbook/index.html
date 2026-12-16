@@ -10,7 +10,7 @@
         <form method="get" class="row g-2 align-items-end">
             <div class="col-md-3"><label class="form-label small text-muted">From</label><input type="date" name="start" value="{{ start }}" class="form-control form-control-sm"></div>
             <div class="col-md-3"><label class="form-label small text-muted">To</label><input type="date" name="end" value="{{ end }}" class="form-control form-control-sm"></div>
-            <div class="col-md-6 d-flex gap-2">
+            <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
                 <button class="btn btn-primary-ui btn-sm">Filter</button>
                 <a href="{{ url_for('logbook.index') }}" class="btn btn-light btn-sm">Clear</a>
                 <a href="{{ url_for('logbook.download', start=start, end=end) }}" class="btn btn-primary-ui-outline btn-sm ms-auto"><i class="bi bi-download"></i> CSV</a>
@@ -19,6 +19,7 @@
     </div>
 </div>
 <div class="card-ui">
+<div class="table-responsive logbook-desktop-list">
 <table class="table table-ui mb-0">
 <thead><tr><th>Date</th><th>Day</th><th>Birds</th><th>Deaths</th><th>Eggs</th><th>Money</th><th></th></tr></thead>
 <tbody>
@@ -39,4 +40,14 @@
 <tr><td colspan="7" class="text-center text-muted py-5">No entries yet. <a href="{{ url_for('logbook.new') }}">Create first log</a></td></tr>
 {% endfor %}
 </tbody></table></div>
+<div class="logbook-mobile-list">
+{% for e in entries %}
+<article class="logbook-mobile-card">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-2"><div><strong>{{ e.log_date.strftime('%d %b %Y') }}</strong><div class="small text-muted">{{ e.day_name or '' }}</div></div><span class="pill pill-green">{{ e.total_eggs or 0 }} eggs</span></div>
+    <div class="logbook-mobile-stats"><span>Birds <strong>{{ e.opening_birds or '—' }} → {{ e.birds_at_end or '—' }}</strong></span><span>Deaths <strong>{{ e.bird_deaths or 0 }}</strong></span><span>Received <strong>{{ e.money_received|currency2 }}</strong></span></div>
+    <div class="d-flex gap-2 mt-3"><a href="{{ url_for('logbook.view', entry_id=e.id) }}" class="btn btn-sm btn-soft flex-fill"><i class="bi bi-eye me-1"></i>View</a><a href="{{ url_for('logbook.edit', entry_id=e.id) }}" class="btn btn-sm btn-primary-ui-outline flex-fill"><i class="bi bi-pencil me-1"></i>Edit</a></div>
+</article>
+{% else %}<div class="text-center text-muted py-5">No entries yet. <a href="{{ url_for('logbook.new') }}">Create first log</a></div>{% endfor %}
+</div>
+</div>
 {% endblock %}

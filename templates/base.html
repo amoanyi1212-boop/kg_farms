@@ -544,6 +544,47 @@
         @media(max-width:1199.98px) { .topbar { border-radius:0 0 18px 18px; } }
         @media(max-width:575.98px) { .page { padding:1.1rem .85rem 2.2rem; } .table-ui { min-width:580px; } }
         @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+        /* Portrait phone layouts */
+        html,body { max-width:100%; overflow-x:hidden; }
+        .table-responsive { max-width:100%; overscroll-behavior-x:contain; }
+        .logbook-mobile-list { display:none; }
+        .repayment-mobile-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:.7rem; }
+        @media(max-width:767.98px) {
+            .topbar { top:0; margin:0; padding:7px 10px; gap:8px; border-radius:0 0 16px 16px; }
+            .topbar > .top-brand { min-width:0; }
+            .topbar .top-brand-name { font-size:.82rem; }
+            .topbar .top-brand-name small { font-size:.5rem; }
+            .topbar .top-brand-mark { width:36px; height:36px; }
+            .topbar .notification-toggle { width:38px; height:38px; margin-left:0; }
+            .page { padding:1rem .75rem 1.5rem; }
+            .card-ui .card-bd,.card-ui .card-body { padding:1rem; }
+            .card-ui:hover,.kpi:hover,.stat-card:hover,.item-card:hover { transform:none; }
+            .logbook-desktop-list { display:none; }
+            .logbook-mobile-list { display:block; padding:.45rem; }
+            .logbook-mobile-card,.repayment-mobile-card { padding:.9rem; border:1px solid #e5eadf; border-radius:14px; background:#fff; }
+            .logbook-mobile-card + .logbook-mobile-card,.repayment-mobile-card + .repayment-mobile-card { margin-top:.65rem; }
+            .logbook-mobile-stats { display:grid; grid-template-columns:1fr 1fr; gap:.4rem .75rem; color:#718075; font-size:.78rem; }
+            .logbook-mobile-stats strong { color:#294331; margin-left:.2rem; }
+            .repayment-mobile-list { display:block; }
+            .repayment-balance { flex:0 0 auto; color:#a33a32; font-weight:800; text-align:right; }
+            .repayment-balance small { display:block; color:#758477; font-size:.65rem; font-weight:600; }
+            .logbook-form .card-body { padding:.9rem!important; }
+            .logbook-form .form-control,.logbook-form .form-select { min-height:44px; font-size:16px; }
+            .logbook-form .form-control-sm,.logbook-form .form-select-sm { min-height:42px; padding:.55rem .65rem; font-size:16px; }
+            .logbook-form .logbook-submit { position:sticky; bottom:0; z-index:5; margin:1rem -.9rem -.9rem; padding:.7rem .9rem calc(.7rem + env(safe-area-inset-bottom)); border-top:1px solid #e7ecdf; background:rgba(255,255,255,.97); }
+            .logbook-form .logbook-submit .btn { width:100%; min-height:48px; }
+            .logbook-form h6 { margin-top:1.15rem; }
+            .logbook-form .callout { font-size:.82rem; }
+            .page-header,.dashboard-hero { align-items:flex-start!important; }
+            .btn,.app-nav-link,.notification-toggle { min-height:42px; }
+        }
+        @media(max-width:380px) {
+            .topbar .top-brand-name { font-size:.75rem; }
+            .topbar .navbar-toggler { padding:5px 7px; }
+            .page { padding-right:.6rem; padding-left:.6rem; }
+            .logbook-form .card-body { padding:.75rem!important; }
+            .logbook-form .logbook-submit { margin-right:-.75rem; margin-left:-.75rem; padding-right:.75rem; padding-left:.75rem; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>

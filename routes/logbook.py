@@ -183,13 +183,20 @@ def _save(entry):
     if entry.log_date == date.today():
         original_payments = {p.sale_id: p for p in SalePayment.query.filter_by(daily_log_id=entry.id).all()}
         original_amounts = {sale_id: payment.amount for sale_id, payment in original_payments.items()}
-        sale_ids = {int(k.split('_', 1)[1]) for k in request.form if k.startswith('repayment_') and k.split('_', 1)[1].isdigit()}
+        sale_ids = set()
+        for key in request.form:
+            if key.startswith('repayment_') and not key.startswith('repayment_method_'):
+                suffix = key[len('repayment_'):]
+                if suffix.startswith('mobile_'):
+                    suffix = suffix[len('mobile_'):]
+                if suffix.isdigit():
+                    sale_ids.add(int(suffix))
         customer_debt_collected = 0.0
         for sale_id in sale_ids | set(original_payments):
             sale = Sale.query.filter(Sale.id == sale_id, Sale.sale_date < date.today()).first()
             old_payment = original_payments.get(sale_id)
             old_amount = original_amounts.get(sale_id, 0.0)
-            raw = request.form.get(f'repayment_{sale_id}', '').strip()
+            raw = (request.form.get(f'repayment_{sale_id}') or request.form.get(f'repayment_mobile_{sale_id}') or '').strip()
             try:
                 amount = float(raw) if raw else 0.0
                 if not math.isfinite(amount) or amount < 0:
@@ -209,7 +216,7 @@ def _save(entry):
                 if old_payment:
                     db.session.delete(old_payment)
             else:
-                method = request.form.get(f'repayment_method_{sale_id}', 'Cash')
+                method = request.form.get(f'repayment_method_{sale_id}') or request.form.get(f'repayment_method_mobile_{sale_id}') or 'Cash'
                 if method not in ('Cash', 'Mobile Money', 'Bank Transfer'):
                     method = 'Cash'
                 if not old_payment:
