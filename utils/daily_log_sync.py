@@ -2,12 +2,30 @@
 
 from sqlalchemy import func
 
-from models import EggCollection, Sale, SalePayment, Expense, MortalityLog, FeedInventory, FeedLog
+from models import EggCollection, Sale, SalePayment, Expense, MortalityLog, FeedInventory, FeedLog, Poultry
 from database import db
 
 
 def sync_daily_log(entry, actor_id=None, sync_feed=True):
     actor_id = actor_id or entry.manager_id
+
+    # Reconcile active flock inventory to the latest logged end-of-day count.
+    # Recomputing from the latest log makes edits and backdated entries safe.
+    latest = __import__('models').DailyLogbook.query.filter(
+        __import__('models').DailyLogbook.birds_at_end.isnot(None)
+    ).order_by(__import__('models').DailyLogbook.log_date.desc()).first()
+    if latest:
+        batches = Poultry.query.filter_by(status='Active').order_by(Poultry.created_at.asc()).all()
+        difference = (latest.birds_at_end or 0) - sum(x.quantity or 0 for x in batches)
+        if difference > 0 and batches:
+            batches[0].quantity = (batches[0].quantity or 0) + difference
+        elif difference < 0:
+            remaining = -difference
+            for batch in batches:
+                take = min(batch.quantity or 0, remaining)
+                batch.quantity = (batch.quantity or 0) - take
+                remaining -= take
+                if not remaining: break
 
     collection = EggCollection.query.filter_by(source_log_id=entry.id).first()
     egg_count = (entry.good_eggs or 0) + (entry.broken_eggs or 0) + (entry.soft_shell_eggs or 0)
@@ -131,8 +149,16 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
             db.session.delete(previous)
 
         feed_used = entry.bags_used or 0
+        feed_id = getattr(entry, 'feed_inventory_id', None)
         feed_name = (entry.feed_type or '').strip()
-        if feed_used > 0 and feed_name:
+        if feed_used > 0 and feed_id:
+            selected = FeedInventory.query.filter_by(id=feed_id, is_active=True).first()
+            if not selected or (selected.unit or '').strip().lower() not in ('bag', 'bags'):
+                feed_warning = 'Feed stock was not changed: selected feed is inactive or is not measured in bags.'
+            else:
+                selected.quantity_in_stock = (selected.quantity_in_stock or 0) - feed_used
+                db.session.add(FeedLog(feed_id=selected.id, quantity_given=feed_used, unit=selected.unit or 'bags', animal_type='Poultry', date_given=entry.log_date, fed_by=actor_id, notes='Synced from daily logbook.', source_log_id=entry.id))
+        elif feed_used > 0 and feed_name:
             feed_items = FeedInventory.query.filter(
                 func.lower(FeedInventory.feed_name) == feed_name.lower(),
                 FeedInventory.is_active.is_(True),

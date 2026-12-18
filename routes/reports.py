@@ -5,10 +5,17 @@ from sqlalchemy import func, case
 from database import db
 from models import Sale, Expense, MortalityLog, EggCollection, Poultry, Livestock, FeedLog
 from utils.permissions import supervisor_required
+from utils.weekly_analysis import weekly_analysis
 import csv
 import io
 
 reports_bp = Blueprint('reports', __name__, url_prefix='/reports')
+
+@reports_bp.route('/weekly-production')
+@login_required
+@supervisor_required
+def weekly_production():
+    return render_template('reports/weekly_production.html', report=weekly_analysis())
 
 @reports_bp.route('/')
 @login_required

@@ -86,6 +86,7 @@ def _ensure_columns(app):
             ('source_log_id', 'INTEGER'),
         ],
         'daily_logbook': [
+            ('feed_inventory_id', 'INTEGER'),
             ('day_name', 'VARCHAR(20)'),
             ('owner_comments', 'TEXT'),
             ('time_completed', 'VARCHAR(20)'),

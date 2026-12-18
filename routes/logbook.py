@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, make_response
 from flask_login import login_required, current_user
 from database import db
-from models import DailyLogbook, FeedInventory, Sale, SalePayment, DeliveryRecord
+from models import DailyLogbook, FeedInventory, Sale, SalePayment, DeliveryRecord, Poultry
 from utils.permissions import worker_required, roles_required
 from utils.daily_log_sync import sync_daily_log
 from datetime import datetime, date
@@ -30,7 +30,9 @@ def _repayment_rows(entry=None):
 def _form_context(entry, log_date, day_name, mode):
     return dict(entry=entry, log_date=log_date, day_name=day_name, mode=mode,
                 repayment_rows=_repayment_rows(entry), repayment_check_enabled=(entry is None or entry.log_date == date.today()),
-                feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.unit.in_(['bag', 'bags'])).distinct().order_by(FeedInventory.feed_name).all()])
+                feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.unit.in_(['bag', 'bags']), FeedInventory.is_active.is_(True)).distinct().order_by(FeedInventory.feed_name).all()],
+                feed_items=FeedInventory.query.filter(FeedInventory.unit.in_(['bag', 'bags']), FeedInventory.is_active.is_(True)).order_by(FeedInventory.feed_name).all(),
+                live_birds=sum(x.quantity or 0 for x in Poultry.query.filter_by(status='Active').all()))
 
 def _parse_date(val, default=None):
     if not val:
@@ -140,7 +142,10 @@ def _save(entry):
     entry.broken_eggs = i('broken_eggs')
     entry.soft_shell_eggs = i('soft_shell_eggs')
     entry.total_eggs = i('total_eggs') or (entry.good_eggs + entry.broken_eggs + entry.soft_shell_eggs)
-    entry.feed_type = s('feed_type')
+    raw_feed_id = request.form.get('feed_inventory_id', '').strip()
+    selected_feed = FeedInventory.query.filter_by(id=int(raw_feed_id), is_active=True).first() if raw_feed_id.isdigit() else None
+    entry.feed_inventory_id = selected_feed.id if selected_feed else None
+    entry.feed_type = selected_feed.feed_name if selected_feed else s('feed_type')
     entry.bags_used = f('bags_used', None) if request.form.get('bags_used') else None
     entry.feed_remaining = s('feed_remaining')
     entry.water_available = s('water_available') or 'YES'
@@ -173,6 +178,10 @@ def _save(entry):
         db.session.add(entry)
     db.session.flush()
 
+    if entry.birds_at_end is not None and entry.opening_birds is not None and entry.bird_deaths > entry.opening_birds:
+        db.session.rollback()
+        flash('Deaths cannot exceed opening birds.', 'danger')
+        return redirect(url_for('logbook.new') if is_new else url_for('logbook.edit', entry_id=entry.id))
     feed_warning = sync_daily_log(entry, current_user.id)
     if entry.amount_owed > 0 and not (entry.credit_customer_name or entry.credit_customer_phone):
         db.session.rollback()

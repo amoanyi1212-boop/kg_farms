@@ -238,11 +238,13 @@ class DailyLogbook(db.Model):
     bird_deaths = db.Column(db.Integer, default=0)
     sick_birds = db.Column(db.Integer, default=0)
     birds_at_end = db.Column(db.Integer)
+    # Snapshot of inventory before this log's bird adjustment, for safe edits.
     good_eggs = db.Column(db.Integer, default=0)
     broken_eggs = db.Column(db.Integer, default=0)
     soft_shell_eggs = db.Column(db.Integer, default=0)
     total_eggs = db.Column(db.Integer, default=0)
     feed_type = db.Column(db.String(100))
+    feed_inventory_id = db.Column(db.Integer, db.ForeignKey('feed_inventory.id'), index=True)
     bags_used = db.Column(db.Float)
     feed_remaining = db.Column(db.String(100))
     water_available = db.Column(db.String(10), default='YES')
@@ -276,6 +278,7 @@ class DailyLogbook(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     manager = db.relationship('User', backref='logbook_entries')
+    feed_inventory = db.relationship('FeedInventory')
 
 
 class SalePayment(db.Model):
