@@ -196,7 +196,7 @@ def _save(entry):
         db.session.add(entry)
     db.session.flush()
 
-    if any((entry.bird_deaths or 0) < 0 or (entry.sick_birds or 0) < 0 or (entry.opening_birds is not None and entry.opening_birds < 0) or (entry.birds_at_end is not None and entry.birds_at_end < 0) or (entry.good_eggs or 0) < 0 or (entry.broken_eggs or 0) < 0 or (entry.soft_shell_eggs or 0) < 0 or (entry.bags_used or 0) < 0):
+    if ((entry.bird_deaths or 0) < 0 or (entry.sick_birds or 0) < 0 or (entry.opening_birds is not None and entry.opening_birds < 0) or (entry.birds_at_end is not None and entry.birds_at_end < 0) or (entry.good_eggs or 0) < 0 or (entry.broken_eggs or 0) < 0 or (entry.soft_shell_eggs or 0) < 0 or (entry.bags_used or 0) < 0):
         db.session.rollback()
         flash('Bird, egg, and feed counts must be zero or greater.', 'danger')
         return redirect(url_for('logbook.new') if is_new else url_for('logbook.edit', entry_id=entry.id))
