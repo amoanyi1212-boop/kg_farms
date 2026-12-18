@@ -6,10 +6,16 @@ from database import db
 from models import Sale, Expense, MortalityLog, EggCollection, Poultry, Livestock, FeedLog
 from utils.permissions import supervisor_required
 from utils.weekly_analysis import weekly_analysis
+from utils.weekly_analysis import daily_tips
 import csv
 import io
 
 reports_bp = Blueprint('reports', __name__, url_prefix='/reports')
+
+@reports_bp.route('/daily-tips')
+@login_required
+def daily_tips_page():
+    return render_template('reports/daily_tips.html', tips=daily_tips())
 
 @reports_bp.route('/weekly-production')
 @login_required

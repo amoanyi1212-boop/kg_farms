@@ -153,8 +153,8 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
         feed_name = (entry.feed_type or '').strip()
         if feed_used > 0 and feed_id:
             selected = FeedInventory.query.filter_by(id=feed_id, is_active=True).first()
-            if not selected or (selected.unit or '').strip().lower() not in ('bag', 'bags'):
-                feed_warning = 'Feed stock was not changed: selected feed is inactive or is not measured in bags.'
+            if not selected:
+                feed_warning = 'Feed stock was not changed: selected feed is inactive or no longer exists.'
             else:
                 selected.quantity_in_stock = (selected.quantity_in_stock or 0) - feed_used
                 db.session.add(FeedLog(feed_id=selected.id, quantity_given=feed_used, unit=selected.unit or 'bags', animal_type='Poultry', date_given=entry.log_date, fed_by=actor_id, notes='Synced from daily logbook.', source_log_id=entry.id))
@@ -163,14 +163,13 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
                 func.lower(FeedInventory.feed_name) == feed_name.lower(),
                 FeedInventory.is_active.is_(True),
             ).order_by(FeedInventory.created_at.asc()).all()
-            bag_items = [item for item in feed_items if (item.unit or 'bags').strip().lower() in ('bag', 'bags')]
-            if not bag_items:
-                feed_warning = f'Feed stock was not changed: “{feed_name}” was not found in inventory with bags as its unit.'
+            if not feed_items:
+                feed_warning = f'Feed stock was not changed: “{feed_name}” was not found in active inventory.'
             else:
                 existing_usage = None
                 if not previous_feed_logs:
                     existing_usage = FeedLog.query.filter(
-                        FeedLog.feed_id.in_([item.id for item in bag_items]),
+                        FeedLog.feed_id.in_([item.id for item in feed_items]),
                         FeedLog.date_given == entry.log_date,
                         FeedLog.quantity_given == feed_used,
                         FeedLog.source_log_id.is_(None),
@@ -178,7 +177,7 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
                 if existing_usage:
                     existing_usage.source_log_id = entry.id
                 else:
-                    selected = max(bag_items, key=lambda item: item.quantity_in_stock or 0)
+                    selected = max(feed_items, key=lambda item: item.quantity_in_stock or 0)
                     selected.quantity_in_stock = (selected.quantity_in_stock or 0) - feed_used
                     db.session.add(FeedLog(
                         feed_id=selected.id,

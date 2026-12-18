@@ -30,8 +30,8 @@ def _repayment_rows(entry=None):
 def _form_context(entry, log_date, day_name, mode):
     return dict(entry=entry, log_date=log_date, day_name=day_name, mode=mode,
                 repayment_rows=_repayment_rows(entry), repayment_check_enabled=(entry is None or entry.log_date == date.today()),
-                feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.unit.in_(['bag', 'bags']), FeedInventory.is_active.is_(True)).distinct().order_by(FeedInventory.feed_name).all()],
-                feed_items=FeedInventory.query.filter(FeedInventory.unit.in_(['bag', 'bags']), FeedInventory.is_active.is_(True)).order_by(FeedInventory.feed_name).all(),
+                feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.is_active.is_(True)).distinct().order_by(FeedInventory.feed_name).all()],
+                feed_items=FeedInventory.query.filter(FeedInventory.is_active.is_(True)).order_by(FeedInventory.feed_name).all(),
                 live_birds=sum(x.quantity or 0 for x in Poultry.query.filter_by(status='Active').all()))
 
 def _parse_date(val, default=None):
@@ -147,6 +147,15 @@ def _save(entry):
     entry.feed_inventory_id = selected_feed.id if selected_feed else None
     entry.feed_type = selected_feed.feed_name if selected_feed else s('feed_type')
     entry.bags_used = f('bags_used', None) if request.form.get('bags_used') else None
+    if entry.feed_inventory_id and entry.bags_used:
+        from models import FeedLog
+        stock_item = FeedInventory.query.filter_by(id=entry.feed_inventory_id, is_active=True).first()
+        prior_usage = sum(x.quantity_given or 0 for x in FeedLog.query.filter_by(source_log_id=entry.id, feed_id=entry.feed_inventory_id).all()) if not is_new else 0
+        available = (stock_item.quantity_in_stock or 0) + prior_usage if stock_item else -1
+        if not stock_item or entry.bags_used > available + 1e-9:
+            db.session.rollback()
+            flash('Feed quantity exceeds available stock. Check the selected feed and amount.', 'danger')
+            return redirect(url_for('logbook.new') if is_new else url_for('logbook.edit', entry_id=entry.id))
     entry.feed_remaining = s('feed_remaining')
     entry.water_available = s('water_available') or 'YES'
     entry.feed_water_problem = s('feed_water_problem') or 'NO'

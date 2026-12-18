@@ -41,3 +41,30 @@ def weekly_analysis(anchor=None):
     return dict(start=start, end=end, days=days, eggs=eggs, broken=broken, soft=soft,
                 deaths=deaths, sick=sick, feed=feed, rate=rate, prior_eggs=prior_eggs,
                 change=change, advice=advice, rows=rows)
+
+
+def daily_tips(anchor=None):
+    """Turn the latest logged farm signals into short, actionable daily prompts."""
+    end = anchor or date.today()
+    latest = DailyLogbook.query.filter(DailyLogbook.log_date <= end).order_by(DailyLogbook.log_date.desc()).first()
+    report = weekly_analysis(end)
+    if latest is None:
+        return {'date': end, 'source_date': None, 'tips': ['Record today’s egg count, flock size, feed use, water and health checks to start receiving farm-specific tips.']}
+    tips = []
+    if latest.water_available and latest.water_available.upper() == 'NO':
+        tips.append('Today’s log reports water unavailable. Restore clean water access and check drinkers during the next rounds.')
+    if latest.sick_birds:
+        tips.append(f"The latest log records {latest.sick_birds} sick bird(s). Observe them, record symptoms and seek poultry veterinary advice if illness continues or spreads.")
+    if latest.bird_deaths:
+        tips.append(f"The latest log records {latest.bird_deaths} death(s). Record likely causes and watch for any further increase.")
+    if (latest.broken_eggs or 0) + (latest.soft_shell_eggs or 0):
+        tips.append('The latest log includes broken or soft-shelled eggs. Review collection handling and confirm the layer ration is appropriate with your poultry adviser.')
+    if latest.check_feeders == 'Attention needed':
+        tips.append('Feeders were marked for attention in the latest log. Check access, cleanliness and whether feed is reaching all birds.')
+    if latest.check_cleanliness == 'Attention needed':
+        tips.append('Cleanliness was marked for attention. Clean affected areas and check litter/manure management today.')
+    if report['change'] is not None and report['change'] < -5:
+        tips.append(f"Good egg output is down {abs(report['change']):.1f}% from the prior week. Check water, feed availability, flock health and completeness of daily counts.")
+    if not tips:
+        tips.append('No specific warning appears in the latest log. Keep water available, follow the normal feeding schedule and record egg counts consistently.')
+    return {'date': end, 'source_date': latest.log_date, 'tips': tips, 'latest': latest}
