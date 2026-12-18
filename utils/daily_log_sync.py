@@ -11,21 +11,25 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
 
     # Reconcile active flock inventory to the latest logged end-of-day count.
     # Recomputing from the latest log makes edits and backdated entries safe.
-    latest = __import__('models').DailyLogbook.query.filter(
-        __import__('models').DailyLogbook.birds_at_end.isnot(None)
-    ).order_by(__import__('models').DailyLogbook.log_date.desc()).first()
+    from models import DailyLogbook
+    latest = DailyLogbook.query.filter(DailyLogbook.birds_at_end.isnot(None)).order_by(DailyLogbook.log_date.desc()).first()
     if latest:
-        batches = Poultry.query.filter_by(status='Active').order_by(Poultry.created_at.asc()).all()
-        difference = (latest.birds_at_end or 0) - sum(x.quantity or 0 for x in batches)
-        if difference > 0 and batches:
-            batches[0].quantity = (batches[0].quantity or 0) + difference
-        elif difference < 0:
-            remaining = -difference
-            for batch in batches:
-                take = min(batch.quantity or 0, remaining)
-                batch.quantity = (batch.quantity or 0) - take
-                remaining -= take
-                if not remaining: break
+        if latest.poultry_batch_id:
+            batch = Poultry.query.filter_by(id=latest.poultry_batch_id, status='Active').first()
+            if batch:
+                batch.quantity = max(0, latest.birds_at_end or 0)
+        else:
+            batches = Poultry.query.filter_by(status='Active').order_by(Poultry.created_at.asc()).all()
+            difference = (latest.birds_at_end or 0) - sum(x.quantity or 0 for x in batches)
+            if difference > 0 and batches:
+                batches[0].quantity = (batches[0].quantity or 0) + difference
+            elif difference < 0:
+                remaining = -difference
+                for batch in batches:
+                    take = min(batch.quantity or 0, remaining)
+                    batch.quantity = (batch.quantity or 0) - take
+                    remaining -= take
+                    if not remaining: break
 
     collection = EggCollection.query.filter_by(source_log_id=entry.id).first()
     egg_count = (entry.good_eggs or 0) + (entry.broken_eggs or 0) + (entry.soft_shell_eggs or 0)
@@ -46,7 +50,7 @@ def sync_daily_log(entry, actor_id=None, sync_feed=True):
         collection.good_eggs = entry.good_eggs or 0
         collection.broken_eggs = entry.broken_eggs or 0
         collection.soft_shell = entry.soft_shell_eggs or 0
-        collection.source_batch = None
+        collection.source_batch = entry.poultry_batch.batch_name if entry.poultry_batch else None
         collection.notes = 'Synced from daily logbook.'
     elif collection:
         db.session.delete(collection)

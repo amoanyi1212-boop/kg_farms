@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, make_response
 from flask_login import login_required, current_user
 from database import db
-from models import DailyLogbook, FeedInventory, Sale, SalePayment, DeliveryRecord, Poultry
+from models import DailyLogbook, FeedInventory, Sale, SalePayment, DeliveryRecord, Poultry, DailyLogAudit
 from utils.permissions import worker_required, roles_required
 from utils.daily_log_sync import sync_daily_log
 from datetime import datetime, date
@@ -32,6 +32,7 @@ def _form_context(entry, log_date, day_name, mode):
                 repayment_rows=_repayment_rows(entry), repayment_check_enabled=(entry is None or entry.log_date == date.today()),
                 feed_names=[name for (name,) in db.session.query(FeedInventory.feed_name).filter(FeedInventory.is_active.is_(True)).distinct().order_by(FeedInventory.feed_name).all()],
                 feed_items=FeedInventory.query.filter(FeedInventory.is_active.is_(True)).order_by(FeedInventory.feed_name).all(),
+                poultry_batches=Poultry.query.filter_by(status='Active').order_by(Poultry.batch_name).all(),
                 live_birds=sum(x.quantity or 0 for x in Poultry.query.filter_by(status='Active').all()))
 
 def _parse_date(val, default=None):
@@ -76,7 +77,7 @@ def new():
 @roles_required('worker', 'supervisor', 'admin')
 def view(entry_id):
     entry = DailyLogbook.query.get_or_404(entry_id)
-    return render_template('logbook/view.html', entry=entry)
+    return render_template('logbook/view.html', entry=entry, audit_entries=entry.audit_entries)
 
 @logbook_bp.route('/<int:entry_id>/edit', methods=['GET', 'POST'])
 @login_required
@@ -113,6 +114,11 @@ def download():
 
 def _save(entry):
     is_new = entry is None
+    before_snapshot = None
+    if entry is not None:
+        import json
+        tracked = ('opening_birds','bird_deaths','sick_birds','birds_at_end','good_eggs','broken_eggs','soft_shell_eggs','feed_type','bags_used','water_available')
+        before_snapshot = {key: getattr(entry, key) for key in tracked}
     if is_new:
         entry = DailyLogbook()
         log_date = _parse_date(request.form.get('log_date'), date.today())
@@ -134,7 +140,10 @@ def _save(entry):
     def s(n):
         return (request.form.get(n) or '').strip() or None
 
-    entry.opening_birds = i('opening_birds', None) if request.form.get('opening_birds') else None
+    batch_id = request.form.get('poultry_batch_id', '').strip()
+    batch = Poultry.query.filter_by(id=int(batch_id), status='Active').first() if batch_id.isdigit() else None
+    entry.poultry_batch_id = batch.id if batch else None
+    entry.opening_birds = i('opening_birds', None) if request.form.get('opening_birds') else (batch.quantity if batch else None)
     entry.bird_deaths = i('bird_deaths')
     entry.sick_birds = i('sick_birds')
     entry.birds_at_end = i('birds_at_end', None) if request.form.get('birds_at_end') else None
@@ -187,6 +196,13 @@ def _save(entry):
         db.session.add(entry)
     db.session.flush()
 
+    if any((entry.bird_deaths or 0) < 0 or (entry.sick_birds or 0) < 0 or (entry.opening_birds is not None and entry.opening_birds < 0) or (entry.birds_at_end is not None and entry.birds_at_end < 0) or (entry.good_eggs or 0) < 0 or (entry.broken_eggs or 0) < 0 or (entry.soft_shell_eggs or 0) < 0 or (entry.bags_used or 0) < 0):
+        db.session.rollback()
+        flash('Bird, egg, and feed counts must be zero or greater.', 'danger')
+        return redirect(url_for('logbook.new') if is_new else url_for('logbook.edit', entry_id=entry.id))
+    egg_total = (entry.good_eggs or 0) + (entry.broken_eggs or 0) + (entry.soft_shell_eggs or 0)
+    if entry.total_eggs != egg_total:
+        entry.total_eggs = egg_total
     if entry.birds_at_end is not None and entry.opening_birds is not None and entry.bird_deaths > entry.opening_birds:
         db.session.rollback()
         flash('Deaths cannot exceed opening birds.', 'danger')
@@ -250,6 +266,12 @@ def _save(entry):
             if delivery_record:
                 delivery_record.amount_paid = sale.amount_paid
         entry.customer_debt_collected = customer_debt_collected
+    if before_snapshot is not None:
+        import json
+        after_snapshot = {key: getattr(entry, key) for key in before_snapshot}
+        if before_snapshot != after_snapshot:
+            db.session.add(DailyLogAudit(daily_log_id=entry.id, changed_by=current_user.id,
+                                         snapshot=json.dumps({'before': before_snapshot, 'after': after_snapshot}, default=str)))
     db.session.commit()
     flash('Daily logbook saved. Egg collection, sales, expenses, and mortality totals were synchronized.', 'success')
     if feed_warning:

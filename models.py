@@ -233,6 +233,7 @@ class DailyLogbook(db.Model):
     __tablename__ = 'daily_logbook'
     id = db.Column(db.Integer, primary_key=True)
     log_date = db.Column(db.Date, unique=True, nullable=False, index=True)
+    poultry_batch_id = db.Column(db.Integer, db.ForeignKey('poultry.id'), index=True)
     day_name = db.Column(db.String(20))
     opening_birds = db.Column(db.Integer)
     bird_deaths = db.Column(db.Integer, default=0)
@@ -278,7 +279,19 @@ class DailyLogbook(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     manager = db.relationship('User', backref='logbook_entries')
+    poultry_batch = db.relationship('Poultry')
     feed_inventory = db.relationship('FeedInventory')
+
+
+class DailyLogAudit(db.Model):
+    __tablename__ = 'daily_log_audits'
+    id = db.Column(db.Integer, primary_key=True)
+    daily_log_id = db.Column(db.Integer, db.ForeignKey('daily_logbook.id'), nullable=False, index=True)
+    changed_by = db.Column(db.Integer, db.ForeignKey('users.id'))
+    changed_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False, index=True)
+    snapshot = db.Column(db.Text, nullable=False)
+    log = db.relationship('DailyLogbook', backref=db.backref('audit_entries', order_by='DailyLogAudit.changed_at.desc()'))
+    user = db.relationship('User')
 
 
 class SalePayment(db.Model):

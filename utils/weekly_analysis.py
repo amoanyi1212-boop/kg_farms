@@ -14,15 +14,22 @@ def weekly_analysis(anchor=None):
     deaths = sum(r.bird_deaths or 0 for r in rows)
     sick = max((r.sick_birds or 0 for r in rows), default=0)
     feed = sum(r.bags_used or 0 for r in rows)
+    feed_by_unit = {}
+    for row in rows:
+        unit = row.feed_inventory.unit if row.feed_inventory else 'unit(s)'
+        feed_by_unit[unit] = feed_by_unit.get(unit, 0) + (row.bags_used or 0)
     bird_days = sum(max(0, r.opening_birds if r.opening_birds is not None else (r.birds_at_end or 0)) for r in rows)
     rate = eggs / bird_days * 100 if bird_days else None
     prior_start = start - timedelta(days=7)
     prior = DailyLogbook.query.filter(DailyLogbook.log_date.between(prior_start, start - timedelta(days=1))).all()
     prior_eggs = sum(r.good_eggs or 0 for r in prior)
-    change = ((eggs - prior_eggs) / prior_eggs * 100) if prior_eggs else None
+    change = ((eggs - prior_eggs) / prior_eggs * 100) if prior_eggs and days == 7 and len(prior) == 7 else None
     advice = []
+    missing_days = [start + timedelta(days=offset) for offset in range(7) if not any(r.log_date == start + timedelta(days=offset) for r in rows)]
     if days < 7:
-        advice.append(f"Only {days} of 7 daily logs are recorded; complete the week for a reliable trend.")
+        advice.append(f"Only {days} of 7 daily logs are recorded; complete the week for a reliable trend. Missing dates: {', '.join(d.strftime('%d %b') for d in missing_days)}.")
+    if days == 7 and len(prior) < 7:
+        advice.append('The previous comparison week has incomplete logs, so a fair week-over-week change is not available yet.')
     if change is not None:
         advice.append(f"Good egg output {'rose' if change >= 0 else 'fell'} {abs(change):.1f}% versus the previous 7 days.")
     if broken + soft:
@@ -35,12 +42,18 @@ def weekly_analysis(anchor=None):
     if water_days:
         advice.append(f"Water was marked unavailable on {water_days} day(s); restore continuous clean water access and check drinkers daily.")
     if feed:
-        advice.append(f"Feed use was {feed:g} bag(s) across {days} logged day(s). Compare with your flock size and feed label guidance; check stock levels before the next delivery.")
+        usage = ', '.join(f'{amount:g} {unit}' for unit, amount in sorted(feed_by_unit.items()))
+        advice.append(f"Feed use was {usage} across {days} logged day(s). Compare with your flock size and feed label guidance; check stock levels before the next delivery.")
     if not advice:
         advice.append("No clear production or health warning appears in the recorded week. Keep daily entries complete and compare the next week’s trend.")
+    batch_totals = {}
+    for row in rows:
+        label = row.poultry_batch.batch_name if row.poultry_batch else 'Unassigned flock'
+        batch_totals[label] = batch_totals.get(label, 0) + (row.good_eggs or 0)
     return dict(start=start, end=end, days=days, eggs=eggs, broken=broken, soft=soft,
                 deaths=deaths, sick=sick, feed=feed, rate=rate, prior_eggs=prior_eggs,
-                change=change, advice=advice, rows=rows)
+                change=change, advice=advice, rows=rows, missing_days=missing_days, feed_by_unit=feed_by_unit,
+                batch_totals=batch_totals)
 
 
 def daily_tips(anchor=None):

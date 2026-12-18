@@ -15,7 +15,8 @@
     </div>
     <h6 class="text-success mt-3">1. Birds & Eggs</h6>
     <div class="row g-2 mb-3">
-        <div class="col-6 col-md-3"><label class="form-label small">Opening birds</label><input type="number" name="opening_birds" class="form-control form-control-sm" value="{{ entry.opening_birds if entry else live_birds }}"><div class="form-text">Current active flock: {{ live_birds }}</div></div>
+        <div class="col-md-4"><label class="form-label small">Flock / batch</label><select name="poultry_batch_id" class="form-select form-select-sm"><option value="">All active poultry</option>{% for batch in poultry_batches %}<option value="{{ batch.id }}" {% if entry and entry.poultry_batch_id == batch.id %}selected{% endif %}>{{ batch.batch_name }} · {{ batch.quantity }} birds</option>{% endfor %}</select><div class="form-text">Selecting a batch fills its opening bird count.</div></div>
+        <div class="col-6 col-md-3"><label class="form-label small">Opening birds</label><input id="opening-birds" type="number" min="0" name="opening_birds" class="form-control form-control-sm" value="{{ entry.opening_birds if entry else live_birds }}"><div class="form-text">Current active flock: {{ live_birds }}</div></div>
         <div class="col-6 col-md-3"><label class="form-label small">Deaths</label><input type="number" name="bird_deaths" class="form-control form-control-sm" value="{{ entry.bird_deaths if entry else 0 }}"></div>
         <div class="col-6 col-md-3"><label class="form-label small">Sick</label><input type="number" name="sick_birds" class="form-control form-control-sm" value="{{ entry.sick_birds if entry else 0 }}"></div>
         <div class="col-6 col-md-3"><label class="form-label small">Birds at end</label><input type="number" name="birds_at_end" class="form-control form-control-sm" value="{{ entry.birds_at_end if entry else '' }}"></div>
@@ -106,4 +107,6 @@
 const feedChoice=document.getElementById('feed-choice'),feedHint=document.getElementById('feed-stock-hint');
 function showFeedStock(){if(!feedChoice||!feedHint)return;const o=feedChoice.selectedOptions[0];feedHint.textContent=o&&o.value?`Available before this log: ${o.dataset.stock} ${o.dataset.unit}`:'';}
 feedChoice?.addEventListener('change',showFeedStock);showFeedStock();
+const batchChoice=document.querySelector('[name="poultry_batch_id"]'), openingBirds=document.getElementById('opening-birds');
+batchChoice?.addEventListener('change',()=>{const opt=batchChoice.selectedOptions[0];if(batchChoice.value&&opt){const count=opt.textContent.match(/·\s*(\d+)\s*birds/);if(count&&openingBirds)openingBirds.value=count[1];}});
 </script>{% endblock %}

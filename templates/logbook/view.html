@@ -40,4 +40,5 @@
         Owner attention: {{ entry.owner_attention or 'None' }}
     </div></div></div>
 </div>
+{% if audit_entries %}<section class="card-ui mt-3"><div class="card-header">Edit history</div><div class="card-body">{% for audit in audit_entries %}<div class="small border-bottom py-2">Updated {{ audit.changed_at.strftime('%d %b %Y %H:%M') }} by {{ audit.user.full_name if audit.user else 'Staff account' }}</div>{% endfor %}</div></section>{% endif %}
 {% endblock %}

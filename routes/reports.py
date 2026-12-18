@@ -21,7 +21,12 @@ def daily_tips_page():
 @login_required
 @supervisor_required
 def weekly_production():
-    return render_template('reports/weekly_production.html', report=weekly_analysis())
+    from datetime import datetime
+    try:
+        anchor = datetime.strptime(request.args.get('week_ending', ''), '%Y-%m-%d').date()
+    except ValueError:
+        anchor = date.today()
+    return render_template('reports/weekly_production.html', report=weekly_analysis(anchor))
 
 @reports_bp.route('/')
 @login_required
